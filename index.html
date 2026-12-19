@@ -1,0 +1,3386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#111035">
+<meta http-equiv="Content-Security-Policy" content="connect-src https://api.audius.co;frame-src https://player.bilibili.com;object-src 'none';img-src blob: data:;media-src blob: data: https:">
+<title>星轨钢琴 · 双键节奏游戏</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23585eea' width='64' height='64' rx='14'/%3E%3Cpath d='M32 4 Q33 30 60 32 Q33 34 32 60 Q30 34 4 32 Q30 30 32 4' fill='%23fff8b2'/%3E%3C/svg%3E">
+<style>:root{color-scheme:dark;--text:#f9f8ff;--muted:#c8c4ec;--font:"Yuanti SC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--gold:#ffdf84;--btn:clamp(42px,5.75vmin,65px);--line:#d5dcff42;--ink:#23204d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none;overflow:hidden;background:#0b0b2c;user-select:none;-webkit-user-select:none;color:var(--text);font:700 16px/1.35 var(--font)}
+button{font:inherit;color:inherit;border:0;background:none;outline:none;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation;gap:.46em;transition:background-color .15s,scale .16s,border-color .16s,box-shadow .18s}
+button:focus-visible,a:focus-visible{outline:3px solid #ffdf84;outline-offset:2px}
+button:disabled{cursor:default}
+button:active:not(:disabled){scale:.96}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.13)}.mainbtn:hover{scale:1.025}.glass:hover{border-color:#e7e7ffb3}}
+[hidden]{display:none!important}
+svg{display:block}
+.icon,[data-ico]{width:1.3em;height:1.3em;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+[data-ico]>.icon{width:100%;height:100%}
+#field{height:100%;width:100%;position:relative;isolation:isolate;overflow:hidden;touch-action:none;container-type:size}
+#sky,#road,#tiles,#targets,#home,#hud,#effects,#veil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#home button,#hud button,#targets button,#veil{pointer-events:auto}
+#tiles{z-index:3}#targets{z-index:2}#effects{z-index:4}#home,#hud{z-index:5}
+.tileart{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.note{position:absolute;top:0;left:0;will-change:transform,opacity;filter:drop-shadow(0 0 10px var(--deep)) drop-shadow(0 0 4px var(--tint))}
+.note:before{content:'';width:79%;height:115%;left:11%;position:absolute;bottom:46%;z-index:-1;clip-path:polygon(21% 0,79% 0,100% 100%,0% 100%);background:linear-gradient(transparent,color-mix(in srgb,var(--tint) 32%,transparent))}
+.pad{position:absolute;translate:-50% -50%;border-radius:25%/62%;border:clamp(2px,.36vmin,5px) solid var(--tint);background:linear-gradient(#0e1137ce,#180f37df),var(--deep);box-shadow:0 0 0 .5vmin #0c0c35aa,0 .8vmin 0 var(--deep),0 .9vmin 1.2vmin #090723,0 0 3.6vmin var(--deep),inset 0 0 2vmin var(--deep);color:var(--tint);padding:5px;transition:scale .09s,box-shadow .12s;touch-action:none}
+.slot{border-radius:inherit;border:1.5px solid currentColor;width:100%;height:100%;display:grid;place-items:center;position:relative;background:linear-gradient(175deg,#f2ffff2d,#fff0 50%,#ffffff17)}
+.slot:before,.slot:after{content:'';position:absolute;width:10%;height:4px;border-radius:8px;left:9%;background:var(--tint);box-shadow:0 0 7px var(--tint)}
+.slot:after{left:auto;right:9%}
+.pad .icon{width:auto;height:65%;filter:drop-shadow(0 0 9px var(--tint))}
+#pad1 .icon{scale:-1 1}
+.pad.near{background:var(--deep);box-shadow:0 0 0 .56vmin white,0 0 2.4vmin var(--tint),0 0 5vmin var(--deep),inset 0 0 2.7vmin var(--tint)}
+.pad.near .icon{opacity:0}
+.pad.lit{animation:tap .26s ease-out}
+.pad.wrong{animation:mistake .19s}
+@keyframes tap{0%{scale:.88;filter:brightness(2)}44%{scale:1.06}100%{scale:1}}
+@keyframes mistake{25%{translate:-53% -50%}75%{translate:-47% -50%}}
+.top{position:absolute;top:max(env(safe-area-inset-top),3.3cqh);left:3cqw;right:3cqw;display:flex;justify-content:space-between;align-items:flex-start}
+.tools,.record,.glass{display:flex;align-items:center;gap:.62em}
+.glass{font-size:clamp(14px,2.05cqmin,24px);padding:0 1em;height:var(--btn);background:linear-gradient(140deg,#303269cc,#1b184ccc);backdrop-filter:blur(14px);border:1.5px solid #eef5ff59;border-radius:2em;box-shadow:inset 0 1px 0 #fff2,0 4px 16px #0e09294d}
+.round{width:var(--btn);padding:0;flex:none;border-radius:50%}
+.round>.icon,.round>[data-ico]{width:51%;height:51%}
+.record [data-ico],#score [data-ico]{color:var(--gold);filter:drop-shadow(0 0 5px #ffbb5644)}
+.record b,#points{font:900 1.26em/1 var(--font)}
+#skins{position:relative;gap:.5em;padding-left:.62em}
+#skinPeek{width:1.95em;aspect-ratio:1}
+#newDot{position:absolute;right:4px;top:-2px;width:12px;height:12px;border-radius:50%;background:#ff878d;border:2px solid #fff5f0}
+#intro{position:absolute;top:6cqh;left:50%;translate:-50% 0;width:min(78cqw,72cqh);display:flex;align-items:center;flex-direction:column;gap:2.45cqh}
+h1{position:relative;aspect-ratio:500/180;margin:0;width:100%;filter:drop-shadow(0 8px 0 #1f105342) drop-shadow(0 7px 24px #935cff55);animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-.45vh)}}
+.orbit{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 6px #fff3af77)}
+.bigTitle{position:absolute;left:50%;top:47%;translate:-50% -50%;transform:skew(-9deg,-3deg);white-space:nowrap;line-height:1.2;font-size:min(13.5cqw,12.05cqh);font-weight:1000;letter-spacing:.045em;color:#fff;-webkit-text-stroke:.032em #fff}
+.bigTitle:before{content:attr(data-label);position:absolute;z-index:-1;inset:0;color:#513ba3;-webkit-text-stroke:.16em #312064;text-shadow:0 .1em 0 #312064,0 .17em 0 #241349}
+.bigTitle:after{content:attr(data-label);position:absolute;inset:0;color:transparent;background:linear-gradient(175deg,#fffdf2 25%,#fff 50%,#a4eaff 74%,#e9cbff 92%);background-clip:text;-webkit-background-clip:text;-webkit-text-stroke:.022em #fff;filter:drop-shadow(0 .055em 0 #9583ed)}
+.latin{position:absolute;left:51%;top:91%;translate:-50% -50%;color:#ffecac;letter-spacing:.23em;font:1000 min(2.35cqw,2.2cqh)/1.2 var(--font);text-shadow:0 2px 4px #37235f;white-space:nowrap}
+#choose,#start{width:clamp(260px,40cqh,460px);max-width:84cqw}
+#choose{padding:0 .8em 0 .5em;height:clamp(54px,8.5cqh,95px);border-radius:1.32em;gap:.7em;text-align:left;background:linear-gradient(140deg,#28225df5,#262261e6);border:1.65px solid #cabfffba;box-shadow:0 4px 0 #1813478c,inset 0 1px 0 #fff4,0 10px 24px #2a135437}
+#coverHome,.sleeve{width:clamp(36px,5.8cqh,66px);aspect-ratio:1;flex:none;display:grid;place-items:center}
+.sleeve{border-radius:25%;background:linear-gradient(155deg,var(--album),var(--edge));box-shadow:inset 0 0 0 1px #fff6;position:relative}
+.sleeve:before{content:'';position:absolute;inset:9%;border-radius:50%;border:2px solid #fff4;box-shadow:inset 0 0 0 4px #fffaee21}
+.sleeve .icon{width:53%;height:53%;filter:drop-shadow(0 2px 2px #5137664a)}
+.songlabel{flex:1;min-width:0;text-align:left}
+.songlabel strong,.songlabel small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.songlabel strong{font-size:1.14em;font-weight:900}
+.songlabel small{font-size:.79em;font-weight:600;color:var(--muted);margin-top:.2em}
+#searchCall{display:flex;align-items:center;gap:.38em;color:#a4f6ff;font-weight:850;font-size:.96em}
+#searchCall .icon{width:1.12em;height:1.12em}
+.mainbtn{border:2px solid #ffefaa;color:#582b30;font-weight:1000;background:linear-gradient(#fff59b,#ffd364 60%,#ffc753);text-shadow:0 1px #fff7;box-shadow:0 .19em 0 #d88249,0 .29em 0 #512f69,0 .43em 1em #3a155c66,inset 0 .14em 0 #fffbc1,inset 0 -.16em 0 #ffb445;padding:.68em 1em;border-radius:2em;letter-spacing:.045em}
+#start{font-size:clamp(21px,3.34cqh,39px)}
+.mainbtn [data-ico],.mainbtn .icon{width:1.17em;height:1.17em}
+#giftHint{position:absolute;left:50%;top:81%;translate:-50% -50%;white-space:nowrap;text-align:left;gap:.6em;font-size:clamp(14px,2.1cqmin,24px);padding:.6em .8em;border-radius:20px}
+#giftHint:hover{background:#e2e7ff14}
+#giftHint .tileart{width:3em;height:3em;filter:drop-shadow(0 0 11px #e899f585)}
+#giftHint span{font-size:.82em;color:#dedbff}
+#giftHint b{display:block;font-size:1.24em;color:var(--gold);margin-top:.19em}
+#how{position:absolute;z-index:6;bottom:3.25cqh;left:50%;translate:-50% 0;color:#e8e5ff;font-size:clamp(13px,2.05cqmin,23px);font-weight:600;white-space:nowrap;pointer-events:none;text-shadow:0 2px 4px #0a092b}
+kbd{display:inline-block;font:900 1.24em/1.2 var(--font);padding:.06em .27em .14em;margin:0 .1em;border:1px solid #e3ebff85;border-radius:7px;box-shadow:0 2px #dadfff6b;background:#36366a}
+#timeline{position:absolute;left:50%;translate:-50% 0;height:auto;width:min(42cqw,475px);display:block;padding:.65em 1.16em .86em;border-radius:1.36em}
+#timeline>div:first-child{display:flex;gap:.54em;align-items:center}
+#timeline b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+#timeline time{font-size:.83em;font-variant-numeric:tabular-nums}
+#timeline [data-ico]{color:#ffc1ea}
+.line{margin-top:.46em;height:.42em;background:#181640;border-radius:10px;overflow:hidden}#fill{height:100%;background:linear-gradient(90deg,#6fefff,#c49fff,#ff9bcc);width:0}
+#countdown,#combo,#feedback{position:absolute;left:50%;top:38%;translate:-50% -50%;font-weight:1000;text-align:center;text-shadow:0 3px 0 #341764,0 0 16px #763af2;white-space:nowrap}
+#countdown{font-size:clamp(64px,15cqmin,176px);color:var(--gold)}
+#countdown.loading{font-size:clamp(18px,3.4cqmin,32px)}
+#combo{top:49%;font-size:clamp(16px,3cqmin,44px);color:#fff;line-height:1.2}
+#chain{display:block;font:1000 2em/1.13 var(--font);color:#fff5ad}
+#feedback{font-size:clamp(22px,4cqmin,60px);pointer-events:none;animation:floatup .46s both}
+#feedback.perfect{color:#ffefa5;animation-name:flash}
+#feedback.good{color:#a8feee;animation-name:floatup}
+#feedback.early{color:#ffd1f1;animation-name:miss;font-size:clamp(16px,2.6cqmin,34px)}
+@keyframes flash{0%{scale:.55}30%{scale:1.14}100%{transform:translateY(-40%);opacity:0}}
+@keyframes floatup{0%{scale:.74}100%{transform:translateY(-40%);opacity:0}}
+@keyframes miss{0%{scale:.94}100%{opacity:0}}
+#veil{display:grid;place-items:center;background:#080727ae;backdrop-filter:blur(7px);z-index:20;padding:8px;touch-action:pan-y}
+#dialog{display:flex;flex-direction:column;background:linear-gradient(156deg,#292659,#16143b);border:1.6px solid #c7c9ff69;box-shadow:inset 0 1px #fff2,0 18px 80px #09052196;border-radius:29px;max-height:93dvh;width:min(460px,94cqw);padding:clamp(15px,2.8vmin,26px);animation:show .18s ease-out;outline:none}
+@keyframes show{0%{transform:translateY(14px);opacity:.55}}
+#dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}
+#label{font-size:clamp(22px,3.3vmin,32px);letter-spacing:.035em;margin:0}
+#cross{width:34px;height:34px;font-size:17px}
+#content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8887cc transparent;touch-action:pan-y;padding:3px 5px 10px;margin:0 -5px}
+.soft,.drawButton{border:1.5px solid var(--line);background:#8072c73d;border-radius:18px;padding:.77em 1.06em;line-height:1.2}
+.soft:hover{background:#8072c760}
+#dialog .mainbtn:not(#remote){font-size:clamp(17px,2.5vmin,24px);width:100%;padding:.6em 1.2em;margin:.15em 0 .7em}
+.row{display:flex;gap:10px;margin-top:8px}
+.row>button{flex:1;padding:.88em .35em}
+.volume{display:flex;align-items:center;gap:14px;margin:1.4em auto}
+.volume input{flex:1;min-width:0;accent-color:#78edff}
+.badgeSong,.tip,#restTime{text-align:center;font-size:15px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#restName{font-size:22px;color:white;margin:.18em 0 .25em}
+.tip{white-space:normal;line-height:1.5;font-size:14px}
+.earned{display:flex;justify-content:center;align-items:center;gap:15px;color:#494376;font-size:31px}
+.shine{color:var(--gold);filter:drop-shadow(0 0 12px #ffcb6533)}
+.earned span:nth-child(2){translate:0 -6px;font-size:1.3em}
+#total{text-align:center;font-size:clamp(40px,7vmin,78px);line-height:1.15;font-weight:1000;color:#ffeb9e}
+.numbers{display:flex;justify-content:space-evenly;gap:12px;text-align:center;background:#08092955;padding:1em .2em;border-radius:17px;font-size:14px;color:var(--muted);margin-top:18px}
+.numbers b{display:block;color:#fff;margin-top:5px;font-size:1.36em}
+.prize{display:flex;align-items:center;gap:11px;margin:15px 0 17px;background:linear-gradient(120deg,#934fd188,#68418d9c);border:1px solid #ffc9ff62;border-radius:18px;padding:.7em}
+.prize .tileart{width:16%;height:auto}
+.prize div{flex:1}.prize b{display:block;font-size:1.03em;color:#fff4ac}.prize small{font-size:12px;color:#f2d9ff}
+.prize .soft{font-size:14px;border-radius:12px;padding:.6em .9em;background:#dbbaff38}
+#toast{position:absolute;bottom:13%;left:50%;translate:-50% 0;padding:12px 20px;border:1px solid #eee5ff4f;background:#111035ed;text-align:center;max-width:90%;width:max-content;z-index:30;border-radius:23px;pointer-events:none}
+#dialog[data-modal=songs]{width:min(560px,94cqw);height:min(760px,93dvh)}
+#dialog[data-modal=songs] #content{display:flex;flex-direction:column;overflow:hidden;gap:10px;padding-bottom:0}
+#find,.searchBox,.tabs,#outfitHead,#tempoBar{display:flex;align-items:center;gap:9px}
+.searchBox{padding:8px 13px;height:46px;flex:1;min-width:0;background:#0e1032aa;border:1.4px solid #aba9e685;border-radius:19px}
+.searchBox:focus-within{border-color:#8ef0ff;box-shadow:0 0 0 2px #71dcff24}
+.searchBox>.icon{color:#c1c5f3}
+#searchText{outline:none;background:none;border:0;font:inherit;color:#fff;flex:1;min-width:0;user-select:text;-webkit-user-select:text}
+#searchText::placeholder{color:#abaadb}
+#clearSearch{font-size:13px}
+#remote{font-size:15px;height:40px;flex:none;padding:0 1em;margin-bottom:5px}
+.tabs{background:#090b2e7a;border-radius:15px;padding:4px;gap:4px}
+.tabs button{flex:1;padding:.48em .2em;font-size:15px;color:#bdbce7;border-radius:12px}
+.tabs button[aria-pressed=true]{background:#5e54a2;color:#fff;box-shadow:inset 0 1px #ffffff38}
+#songStatus,#terms{font-size:13px;color:#cccae8}
+#terms{text-align:center;line-height:1.4;font-size:12px}
+#terms a{color:#b1dbff}
+#tracks{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;gap:8px;padding:3px;scrollbar-width:thin;scrollbar-color:#8479d0 transparent;touch-action:pan-y}
+.rowSong{width:100%;padding:8px 12px;gap:12px;background:#8d84e121;border:1px solid #e4ddff26;border-radius:17px;flex:none}
+.rowSong:hover,.rowSong:focus{background:#b4b6ff36;border-color:#a9f7ff8f}
+.rowSong .sleeve{width:45px}
+.playTag{font-size:.87em;display:flex;align-items:center;gap:.3em;color:#93efff;flex:none}
+.playTag .icon{width:1em;height:1em}
+.empty{display:grid;justify-items:center;gap:16px;padding:26px 0}
+.empty>.icon{font-size:44px;color:#a7a4ec}
+#dialog[data-modal=wardrobe]{width:min(590px,94cqw)}
+#outfitHead{margin-bottom:15px;color:#dad8f4;font-size:15px}
+#outfitHead .icon{color:var(--gold);width:1.2em;margin-right:.35em}
+.drawButton{margin-left:auto;background:#91f5ef;color:#1a2d52;font-weight:950;padding:.62em 1em;box-shadow:0 3px #53abbd}
+#collection{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 0}
+#collection.drawings,#collection.paint{grid-template-columns:repeat(3,minmax(0,1fr))}
+.swatch{flex-direction:column;color:#fff;position:relative;background:#4c458247;border:1.5px solid #ffffff21;border-radius:17px;padding:9px 4px;gap:3px;width:100%;font-size:15px;line-height:1.3}
+.swatch[aria-pressed=true]{background:#42769760;border-color:#80f4ff;box-shadow:0 0 0 1px #95f2ff}
+.swatch>.icon{position:absolute;right:6px;top:6px;background:#80f4ff;border-radius:50%;padding:3px;color:#122143}
+.swatch .tileart,.swatch big,.orbPair{height:clamp(46px,8vh,80px);max-width:100%;width:auto;aspect-ratio:1}
+.swatch:disabled .tileart{opacity:.57;filter:saturate(.6)}
+.swatch:disabled b,.swatch small{color:#cdcbeb}
+.swatch small .icon{width:1em;margin-right:3px}
+.swatch big{font-size:35px;display:grid;place-items:center;color:#978ddc}
+.minirow,.orbPair{display:flex;align-items:center;justify-content:center;gap:5px}
+.orbPair{width:95%;aspect-ratio:auto}
+.orbPair .tileart{width:45%;height:100%}
+.minirow button{flex:1;font-size:13px;padding:.55em 0;color:#b3e6ff}
+.minirow button:last-child{color:#ffbcd6}
+body.live{--rail:clamp(292px,27vw,415px)}
+.live #field{width:calc(100% - var(--rail))}
+#radio{position:absolute;right:0;top:0;width:var(--rail);height:100%;background:linear-gradient(10deg,#111332,#2f285f);border-left:1px solid var(--line);padding:clamp(15px,1.65vw,23px);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(10px,2.8vh,26px);overflow:auto}
+#movie{width:100%;aspect-ratio:16/9;background:#08051d;box-shadow:0 0 0 2px #e2d3fe42,0 9px 20px #0304287a;flex:none}
+#movie iframe{width:100%;height:100%;display:block;border:0}
+#disc{background:repeating-radial-gradient(circle,#2a2360,#2a2360 4px,#19143b 6px);border-radius:50%;width:64%;aspect-ratio:1;padding:13%;display:grid;place-items:center;flex:none}
+#meta{display:grid;gap:5px;text-align:center;width:100%}
+#meta b,#meta span,#credit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#meta b{font-size:22px}
+#service,#meta span,#credit,#webNote,#syncState{color:var(--muted);text-align:center}
+#credit,#webNote{font-size:12px}
+#tempoCard{width:100%;border-radius:20px;background:#0804225c;padding:14px;display:grid;gap:10px}
+#tempoBar{justify-content:space-between}
+#tempoBar button{width:34px;height:34px;background:#464278;border-radius:50%;font-size:19px}
+#tap{background:#91ecff;color:#21194a;font-weight:900;font-size:15px}
+@media(orientation:portrait){
+ body.live{--upper:min(34vw,21vh)}
+ .live #field{width:100%;height:calc(100% - var(--upper));top:var(--upper)}
+ .live #dialog{max-height:94cqh}
+ #radio{width:100%;height:var(--upper);display:grid;grid-template-columns:54% 46%;grid-template-rows:1fr auto;padding:7px 13px 8px;gap:6px}
+ #movie,#disc{grid-row:1/3;max-height:100%;justify-self:center}
+ #disc{width:24vw;padding:4%}
+ #meta{gap:2px}#meta b{font-size:15px}#meta span,#credit{font-size:10px}
+ #radio #service,#tempoBar,#radio #switchTrack,#syncState,#radio #webNote{display:none}
+ #tempoCard{padding:0}#tap{font-size:12px;padding:.6em .3em}
+}
+@container (aspect-ratio < 1){
+ #intro{top:13cqh;width:min(96cqw,63cqh);gap:2.2cqh}
+ .bigTitle{font-size:min(16.3cqw,10.7cqh)}
+ .latin{font-size:min(3.25cqw,2.2cqh)}
+ #choose,#start{width:min(75cqw,39cqh);min-width:min(70cqw,253px)}
+ #choose{height:clamp(48px,7.75cqh,72px)}
+ #start{font-size:clamp(19px,3cqh,28px);padding:.63em .9em}
+ #giftHint{flex-direction:column;gap:3px;top:82.7%;text-align:center;font-size:12px;padding:0}
+ #giftHint .tileart{height:2.7em;width:2.7em}
+ #giftHint b{font-size:1.17em}
+ #how{bottom:4cqh;font-size:clamp(12px,3.4cqw,15px)}
+ .top{top:max(2.5cqh,env(safe-area-inset-top));left:4cqw;right:4cqw}
+ #combo{top:58%;font-size:clamp(12px,3.4cqw,17px)}
+ #timeline{width:44cqw;font-size:13px;padding:.6em .8em .8em}
+ #timeline time,#hud .sound{display:none}
+ #score{font-size:12px;padding:0 .65em;gap:.25em}
+ #score b{font-size:1.16em}
+}
+@container (width < 640px){
+ .tools{gap:6px}.record span{display:none}.glass{font-size:13px;padding:0 .7em;height:38px;gap:.4em}
+ .round{padding:0;width:38px}#full{display:none}
+ .swatch{font-size:12px;border-radius:13px}
+ #collection{gap:7px}
+ .tabs button{font-size:13px}
+ #tracks .rowSong{font-size:14px;padding:7px;gap:7px}
+ .rowSong .sleeve{width:37px}
+ #remote{padding:0 .66em;font-size:14px}
+ .searchBox{padding:7px 10px;gap:6px}
+ #outfitHead{font-size:13px}
+ #dialog header{margin-bottom:10px}
+}
+@container (height < 550px) and (aspect-ratio > 1){
+ #intro{top:3cqh;gap:2.4cqh;width:64cqh}
+ .bigTitle{font-size:10.6cqh}
+ #choose,#start{width:48cqh;min-width:160px}
+ #choose{height:10.5cqh;padding:0 .55em;font-size:clamp(10px,2.9cqh,15px)}
+ #coverHome,#coverHome .sleeve{width:8cqh}
+ #start{font-size:4.3cqh;padding:.48em}
+ .glass{height:clamp(30px,8cqh,43px);font-size:12px}
+ .round{width:clamp(30px,8cqh,43px)}
+ #how{bottom:2cqh;font-size:11px}#giftHint{font-size:12px}
+ #timeline{height:auto}
+ #combo{font-size:16px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #terms{font-size:11px}
+ #dialog[data-modal=songs] #content{gap:6px}
+ #dialog header{margin-bottom:6px}
+ #radio{justify-content:flex-start;padding:10px;gap:10px}
+ #tempoCard{padding:8px;gap:5px}
+ #service,#credit{display:none}
+ #meta b{font-size:16px}#meta span{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+#createArt{background:linear-gradient(140deg,#28667dbe,#393476bf);color:#c1ffff;border-color:#92eeff87}
+@container(width < 440px){
+ #createArt{font-size:12px;padding:0 .65em}
+ #skins{font-size:12px;padding:0 .62em 0 .38em}
+ .top{left:2.7cqw;right:2.7cqw}
+}
+@container(width < 357px){#createArt span{display:none}#createArt{padding:0;width:38px}}
+@container(width < 810px) and (aspect-ratio > 1){
+ #createArt span{display:none}
+ #createArt{width:var(--btn);padding:0}
+ #full{display:none}
+}
+#quick{display:flex;align-items:center;gap:7px;flex:none;justify-content:space-between}
+#quick button{font-size:14px;flex:auto;min-height:32px;border-radius:18px;border:1px solid #c9bcff38;background:#a48dff1c;color:#efeaff}
+#quick button:hover{background:#bba7ff42}
+#tracks .findMore{flex:none;margin:4px 0 0;font-size:14px;color:#9ff2ff}
+#tracks .empty{font-size:15px;line-height:1.65;text-align:center;color:#d8d1ff;padding:22px 16px}
+#find,#sources,#songStatus,#terms{flex:none}
+@media(max-height:580px){#quick,#terms{display:none}#dialog[data-modal=songs] #content{gap:5px}#tracks .empty{padding:4px;font-size:13px}#tracks .empty .icon{display:none}}
+@media(max-width:430px){#quick button{font-size:13px}#quick{gap:5px}#songStatus{font-size:12px}#searchText{font-size:16px}}
+
+#dialog[data-modal=draw]{
+ --paint-board:min(384px,62dvh,max(238px,calc(94vw - 359px)));
+ --paint-gutter:clamp(12px,2vw,24px);
+ width:min(94vw,calc(var(--paint-board) + 379px));padding:var(--paint-gutter);
+ max-height:94dvh;
+}
+#dialog[data-modal=draw] #content{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#dialog[data-modal=draw] [hidden]{display:none!important}
+#dialog[data-modal=draw] #paintStudio{
+ display:grid;grid-template-columns:minmax(0,var(--paint-board)) minmax(0,1fr);
+ align-items:stretch;gap:var(--paint-gutter);padding:4px 4px 6px;
+ color:#fefbff;font-weight:650;user-select:none;-webkit-user-select:none;
+}
+#dialog[data-modal=draw] #paintLeft{display:flex;min-width:0;flex-direction:column;gap:12px;justify-content:center}
+#dialog[data-modal=draw] #paintPaper{
+ width:100%;aspect-ratio:1;position:relative;isolation:isolate;overflow:hidden;border-radius:18px;
+ box-shadow:0 0 0 2px #aaa4ff77,0 0 0 4px #171535;
+ background:conic-gradient(#e3e2f5 0 25%,#faf9ff 25% 50%,#e3e2f5 50% 75%,#faf9ff 75%) 0 0/8.33333% 8.33333%;
+}
+#dialog[data-modal=draw] #paintCanvas{
+ position:absolute;display:block;inset:0;width:100%;height:100%;touch-action:none;
+ pointer-events:auto;cursor:none;outline:0;-webkit-touch-callout:none;
+}
+#dialog[data-modal=draw] #paintCursor{
+ position:absolute;pointer-events:none;z-index:2;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+ border:1px solid #312552;box-shadow:0 0 0 1px #fff9;background:var(--pen-tone);opacity:.8;
+}
+#dialog[data-modal=draw] .rubbing #paintCursor{background:#ffffff75;border-style:dashed}
+#dialog[data-modal=draw] #paintRight{
+ min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:13px;padding:0 2px;
+}
+#dialog[data-modal=draw] #paintLook{
+ display:flex;align-items:center;gap:18px;padding:9px 16px;
+ border:1px solid #aaa4ff42;border-radius:18px;overflow:hidden;
+ background:radial-gradient(ellipse at 18% 70%,#4262b871,transparent 44%),linear-gradient(125deg,#121234,#2c205a);
+}
+#dialog[data-modal=draw] .paintSign{
+ flex:none;position:relative;isolation:isolate;display:grid;place-items:center;width:clamp(60px,11dvh,84px);aspect-ratio:1;
+}
+#dialog[data-modal=draw] .paintSign:before{
+ content:"";position:absolute;z-index:-1;inset:10%;transform:rotate(-18deg) scale(1.45,.57);border:1px solid #ccf7ff8c;border-radius:50%;
+}
+#dialog[data-modal=draw] #paintPreview{
+ display:block;position:static;width:100%;height:100%;filter:drop-shadow(0 0 5px #59fff877);
+}
+#dialog[data-modal=draw] #paintSample{position:absolute;color:#d7ccff88;display:grid;place-items:center}
+#dialog[data-modal=draw] #paintSample svg{width:34px;height:34px}
+#dialog[data-modal=draw] #paintLook b{display:block;font-size:16px;color:#fff}
+#dialog[data-modal=draw] #paintLook small{display:block;color:#c3bfee;font-size:13px;margin-top:5px;white-space:nowrap}
+#dialog[data-modal=draw] #paintColors{
+ display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(5px,1dvh,10px) 5px;justify-items:center;align-self:stretch;
+ padding:3px 2px;
+}
+#dialog[data-modal=draw] .inkChip{
+ --ink-tone:conic-gradient(#f76a78,#ffe365,#89f982,#57edff,#9698ff,#ed76ed,#f76a78);
+ aspect-ratio:1;width:min(100%,31px);min-width:0;display:block;position:relative;cursor:pointer;
+ padding:0;border-radius:50%;background:var(--ink-tone);
+ box-shadow:inset 0 0 0 1px #ffffff33,0 1px 3px #0003;border:0;
+}
+#dialog[data-modal=draw] .inkChip:is([aria-pressed=true],.chosen,:focus-within){
+ box-shadow:0 0 0 2px #231a49,0 0 0 3.5px #fff,0 0 10px #6be2ffc2;
+}
+#dialog[data-modal=draw] #paintPicker:before{
+ content:"+";position:absolute;inset:0;display:grid;place-items:center;font:bold 19px/1 system-ui;color:#131331;
+}
+#dialog[data-modal=draw] #paintMix{
+ position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;margin:0;cursor:pointer;
+}
+#dialog[data-modal=draw] :is(#paintTools,#paintActions){
+ display:flex;align-items:center;gap:7px;width:100%;
+}
+#dialog[data-modal=draw] :is(#paintTools,#paintActions,#paintQuestion) button{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;flex:1;padding:0 3px;
+ font-size:14px;letter-spacing:0;white-space:nowrap;background:#4d47845c;border:1px solid #bab1fc40;
+ border-radius:14px;min-height:39px;color:#eeeaff;
+}
+#dialog[data-modal=draw] #paintTools button{font-size:15px;min-height:44px}
+#dialog[data-modal=draw] :is(#paintActions,#paintTools) button svg{display:block;width:19px;height:19px;flex-shrink:0}
+#dialog[data-modal=draw] #paintRedo svg{transform:scaleX(-1)}
+#dialog[data-modal=draw] #paintClear{color:#ffa5cd}
+#dialog[data-modal=draw] :is(#paintTools button[aria-pressed=true],#paintQuestion #paintKeep){
+ background:#9ef5ec;border-color:#c5fff0;color:#262154;box-shadow:inset 0 -2px #38c8cf87;
+}
+#dialog[data-modal=draw] button:disabled{opacity:.39;filter:saturate(.48);cursor:default;pointer-events:none}
+#dialog[data-modal=draw] #paintWidth{
+ display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap;color:#e9e3ff;font-size:14px;
+}
+#dialog[data-modal=draw] #paintSize{margin:0;width:10px;min-width:0;flex:1;accent-color:#ab9bff;cursor:pointer;touch-action:pan-y}
+#dialog[data-modal=draw] #paintGauge{display:grid;place-items:center;width:31px;aspect-ratio:1;border-radius:50%;background:#121136b8}
+#dialog[data-modal=draw] #paintGauge i{width:var(--tip);aspect-ratio:1;background:var(--pen-tone);border-radius:50%;box-shadow:0 0 0 1px #fffc}
+#dialog[data-modal=draw] #paintSave{
+ display:flex;align-items:center;justify-content:center;width:100%;border-radius:26px;min-height:50px;font-size:18px;
+ margin:0 0 3px;gap:8px;padding:6px 12px;color:#45324e;letter-spacing:1px;
+}
+#dialog[data-modal=draw] #paintSave svg{width:21px;height:21px}
+#dialog[data-modal=draw] #paintQuestion{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;min-height:175px;
+}
+#dialog[data-modal=draw] #paintQuestion b{color:#fff;font-size:20px}
+#dialog[data-modal=draw] #paintQuestion span{color:#d8d3f2;font-size:15px}
+#dialog[data-modal=draw] #paintQuestion>div{display:flex;gap:10px;margin-top:6px;width:min(100%,335px)}
+@media(max-width:620px) and (orientation:portrait),(max-width:520px){
+ #dialog[data-modal=draw]{width:min(94vw,452px);padding:clamp(11px,3.4vw,16px)}
+ #dialog[data-modal=draw] header{margin-bottom:9px}
+ #dialog[data-modal=draw] #paintStudio{display:flex;flex-direction:column;gap:12px}
+ #dialog[data-modal=draw] #paintLeft{gap:10px;align-items:center}
+ #dialog[data-modal=draw] #paintPaper{max-width:max(158px,min(370px,calc(94dvh - 305px)))}
+ #dialog[data-modal=draw] #paintRight{
+  display:grid;grid-template-columns:22% minmax(0,1fr);align-items:center;gap:9px 12px;
+  padding:0;
+ }
+ #dialog[data-modal=draw] #paintLook{padding:0;justify-content:center;gap:0;border-radius:14px}
+ #dialog[data-modal=draw] #paintLook>div+div{display:none}
+ #dialog[data-modal=draw] #paintSample svg{width:25px;height:25px}
+ #dialog[data-modal=draw] .paintSign{width:min(100%,72px)}
+ #dialog[data-modal=draw] #paintColors{gap:7px 5px}
+ #dialog[data-modal=draw] .inkChip{width:min(100%,32px)}
+ #dialog[data-modal=draw] #paintTools{grid-column:1/3;width:48%}
+ #dialog[data-modal=draw] #paintWidth{grid-column:1/3;grid-row:2;width:49%;justify-self:end;gap:4px;font-size:12px}
+ #dialog[data-modal=draw] #paintTools{grid-row:2;gap:4px}
+ #dialog[data-modal=draw] :is(#paintActions,#paintTools) button{min-height:34px;border-radius:11px;font-size:13px;gap:3px}
+ #dialog[data-modal=draw] :is(#paintActions,#paintTools) button svg{width:16px;height:16px}
+ #dialog[data-modal=draw] #paintSave{grid-column:1/3;min-height:42px;font-size:16px}
+}
+@media(orientation:landscape) and (max-height:585px) and (min-width:521px){
+ #dialog[data-modal=draw]{--paint-board:min(48vw,calc(94dvh - 124px));max-height:96dvh;padding:10px 15px}
+ #dialog[data-modal=draw] header{margin-bottom:7px}
+ #dialog[data-modal=draw] #paintRight{display:grid;grid-template-columns:21% 1fr;align-items:center;gap:8px}
+ #dialog[data-modal=draw] #paintLeft{gap:8px}
+ #dialog[data-modal=draw] #paintLook{padding:0;justify-content:center;gap:0}
+ #dialog[data-modal=draw] #paintLook>div+div{display:none}
+ #dialog[data-modal=draw] .paintSign{width:min(100%,78px)}
+ #dialog[data-modal=draw] :is(#paintWidth,#paintTools,#paintSave){grid-column:1/3}
+ #dialog[data-modal=draw] :is(#paintActions,#paintTools) button{min-height:30px;font-size:12px;gap:4px;border-radius:10px}
+ #dialog[data-modal=draw] #paintSave{min-height:36px;font-size:16px}
+ #dialog[data-modal=draw] #paintColors{gap:5px}
+ #dialog[data-modal=draw] .inkChip{width:min(100%,27px)}
+}
+</style>
+</head>
+<body>
+<main id="field" data-phase="home">
+ <canvas id="sky" aria-hidden="true"></canvas>
+ <canvas id="road" aria-hidden="true"></canvas>
+ <div id="tiles" aria-hidden="true"></div>
+ <div id="targets">
+  <button class="pad" id="pad0" aria-label="左侧演奏区，左方向键"></button>
+  <button class="pad" id="pad1" aria-label="右侧演奏区，右方向键"></button>
+ </div>
+ <canvas id="effects" aria-hidden="true"></canvas>
+ <section id="home" aria-label="主菜单">
+  <div class="top"><div class="record glass"><i data-ico="cup"></i><span>最高分</span><b id="record">0</b></div>
+   <div class="tools"><button id="createArt" class="glass" title="画出自己的方块" aria-label="自己画"><i data-ico="brush"></i><span>自己画</span></button><button id="skins" class="glass"><span id="skinPeek"></span>方块外观<i id="newDot" hidden></i></button>
+   <button class="sound round glass" aria-label="静音"></button><button id="full" class="round glass" aria-label="全屏"><i data-ico="full"></i></button></div>
+  </div>
+  <div id="intro">
+   <h1 aria-label="星轨钢琴"><svg class="orbit" viewBox="0 0 500 180" fill="none" aria-hidden="true">
+    <defs><linearGradient id="orbitFill"><stop stop-color="#fff58c"/><stop offset=".32" stop-color="#fff6ec"/><stop offset=".64" stop-color="#8ff6ff"/><stop offset="1" stop-color="#fff5b3"/></linearGradient></defs>
+    <path d="M382 43C531 11 521 78 313 132C105 184 -72 159 86 87" stroke="url(#orbitFill)" stroke-width="2.6"/>
+    <path d="M84 86Q-10 138 119 134 M365 122Q523 69 462 46" stroke="#ffedbe" stroke-width="1.3" opacity=".67"/>
+    <g fill="#fff4a2"><path d="M83 17Q84 43 107 45Q84 47 83 73Q81 48 58 45Q81 43 83 17"/><path d="M438 82Q440 98 455 100Q440 102 438 118Q436 102 421 100Q436 98 438 82"/><circle cx="376" cy="114" r="5"/><circle cx="114" cy="150" r="3"/></g>
+    <g fill="#fff"><path d="M409 7Q411 19 423 21Q411 22 409 36Q407 23 396 21Q407 19 409 7"/><path d="M51 71Q52 81 61 82Q52 84 51 93Q50 84 41 82Q50 81 51 71"/></g></svg>
+    <span class="bigTitle" data-label="星轨钢琴">星轨钢琴</span>
+    <span class="latin">S T A R&ensp; P I A N O</span>
+   </h1>
+   <button id="choose" class="glass"><span class="cover" id="coverHome"></span><span class="songlabel"><strong id="chosenName"></strong><small id="chosenArtist"></small></span><span id="searchCall"><i data-ico="search"></i>搜歌</span></button>
+   <button id="start" class="mainbtn"><i data-ico="play"></i>开始演奏</button>
+  </div>
+  <button id="giftHint" aria-label="查看演奏奖励"></button>
+ </section>
+ <section id="hud" hidden>
+  <div class="top">
+   <div id="score" class="glass"><i data-ico="star"></i><b id="points">0</b></div>
+   <div id="timeline" class="glass"><div><i data-ico="music"></i><b id="now"></b><time id="left"></time></div><div class="line"><div id="fill"></div></div></div>
+   <div class="tools"><button class="sound round glass" aria-label="静音"></button><button class="round glass" id="pause" aria-label="暂停"><i data-ico="pause"></i></button></div>
+  </div>
+  <div id="combo" hidden><b id="chain">0</b><span>连击</span></div>
+  <div id="countdown" hidden></div>
+  <div id="feedback" aria-live="off"></div>
+ </section>
+ <div id="how"></div>
+ <div id="veil" hidden>
+  <section id="dialog" aria-labelledby="label" role="dialog" aria-modal="true" tabindex="-1">
+   <header><h2 id="label"></h2><button id="cross" class="round glass" aria-label="关闭"><i data-ico="x"></i></button></header>
+   <div id="content"></div>
+  </section>
+ </div>
+ <div id="toast" role="status" hidden></div>
+</main>
+<aside id="radio" hidden>
+ <div id="service"></div>
+ <div id="movie"></div>
+ <div id="disc" hidden></div>
+ <div id="meta"><b id="onlineName"></b><span id="onlineArtist"></span><a id="credit" target="_blank" rel="noopener noreferrer"></a></div>
+ <div id="tempoCard"><small id="syncState"></small><div id="tempoBar"><button id="minus" aria-label="降低速度">−</button><strong id="bpm"></strong><button id="plus" aria-label="提高速度">＋</button></div><button id="tap" class="soft"></button></div>
+ <small id="webNote" hidden>网页版 MV 独立播放，没声音时请按视频播放键。音量在画面中调节。</small>
+ <button id="switchTrack" class="soft"><i data-ico="music"></i>换一首</button>
+</aside>
+<script>
+'use strict';
+// Hand-arranged public-domain melodies. Times are in quarter-note beats.
+// notes: [MIDI key, duration]; chords: [absolute beat, three MIDI keys].
+const SONGS = (() => {
+  const pitch = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+  const triad = {
+    C:[48,52,55], C7:[48,52,58], D:[50,54,57], Dm:[50,53,57],
+    E:[40,52,56], E7:[40,50,56], Em:[40,52,55], F:[41,48,57],
+    G:[43,50,59], G7:[43,53,59], Gm:[43,50,58], A:[45,49,52],
+    A7:[45,49,55], Am:[45,52,60], Bb:[46,50,53], Bm:[47,50,54]
+  };
+  // A row has a melody, its opening chord, and optional [beat offset, chord] changes.
+  // Each pass can be transposed to give the answering phrase a different colour.
+  function score(id, name, composer, bpm, level, meter, rows, shifts = [0]) {
+    const notes = [], chords = [];
+    let beat = 0;
+    for (const shift of shifts) {
+      for (const [melody, harmony, ...changes] of rows) {
+        for (const [offset, symbol] of [[0,harmony], ...changes]) {
+          chords.push([beat + offset, triad[symbol].map(key => key + shift)]);
+        }
+        for (const token of melody.split(' ')) {
+          const [, step, accidental, octave, length] = /^([A-G])([#b]?)([3-6])(?::([\d.]+))?$/.exec(token);
+          const key = (+octave + 1) * 12 + pitch[step] + (accidental === '#' ? 1 : accidental === 'b' ? -1 : 0);
+          const duration = length ? +length : 1;
+          notes.push([key + shift, duration]);
+          beat += duration;
+        }
+      }
+    }
+    return {id, name, composer, bpm, level, meter, notes, chords};
+  }
+
+  const twinkle = [
+    ['C4 C4 G4 G4', 'C'],
+    ['A4 A4 G4:2', 'F', [2,'C']],
+    ['F4 F4 E4 E4', 'Dm', [2,'C']],
+    ['D4 D4 C4:2', 'G7', [2,'C']]
+  ];
+  const joy = [
+    ['F#4 F#4 G4 A4', 'D', [2,'A7']],
+    ['A4 G4 F#4 E4', 'D', [2,'A']],
+    ['D4 D4 E4 F#4', 'D', [2,'A']]
+  ];
+  const cadence = ['E4:1.5 D4:0.5 D4:2', 'A7', [2,'D']];
+  const bells = [
+    ['E4 E4 E4:2', 'C'],
+    ['E4 E4 E4:2', 'C'],
+    ['E4 G4 C4 D4', 'C', [2,'G7']],
+    ['E4:4', 'C', [2,'C7']],
+    ['F4 F4 F4 F4', 'F'],
+    ['F4 E4 E4 E4:0.5 E4:0.5', 'C']
+  ];
+  const elise = [
+    ['E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5', 'E7'],
+    ['A4:1.5 C4:0.5 E4:0.5 A4:0.5', 'Am']
+  ];
+
+  return [
+    score('star', '小星星', '法国民谣', 96, 1, 4, [
+      ...twinkle,
+      ['G4 G4 F4 F4', 'C', [2,'F']],
+      ['E4 E4 D4:2', 'C', [2,'G']],
+      ['G4 G4 F4 F4', 'Em', [2,'Dm']],
+      ['E4 E4 D4:2', 'C', [2,'G7']],
+      ...twinkle
+    ]),
+    score('tigers', '两只老虎', '法国民谣', 96, 1, 4, [
+      ['F4 G4 A4 F4', 'F'],
+      ['F4 G4 A4 F4', 'F'],
+      ['A4 Bb4 C5:2', 'F', [2,'C7']],
+      ['A4 Bb4 C5:2', 'F', [2,'C7']],
+      ['C5:0.5 D5:0.5 C5:0.5 Bb4:0.5 A4 F4', 'C7', [2,'F']],
+      ['C5:0.5 D5:0.5 C5:0.5 Bb4:0.5 A4 F4', 'C7', [2,'F']],
+      ['F4 C4 F4:2', 'F', [1,'C7'], [2,'F']],
+      ['F4 C4 F4:2', 'F', [1,'C7'], [2,'F']]
+    ], [0,2]),
+    score('joy', '欢乐颂', '贝多芬', 102, 2, 4, [
+      ...joy,
+      ['F#4:1.5 E4:0.5 E4:2', 'D', [2,'A']],
+      ...joy, cadence,
+      ['E4 E4 F#4 D4', 'A', [2,'D']],
+      ['E4 F#4:0.5 G4:0.5 F#4 D4', 'A7', [2,'D']],
+      ['E4 F#4:0.5 G4:0.5 F#4 E4', 'A7', [2,'D']],
+      ['D4 E4 A3:2', 'Bm', [2,'A']],
+      ...joy, cadence
+    ]),
+    score('birthday', '生日快乐', '米尔德里德·希尔', 88, 2, 3, [
+      ['C4:0.5 C4:0.5', 'F'],
+      ['D4 C4 F4', 'F'],
+      ['E4:2 C4:0.5 C4:0.5', 'C7'],
+      ['D4 C4 G4', 'C7'],
+      ['F4:2 C4:0.5 C4:0.5', 'F'],
+      ['C5 A4 F4', 'F'],
+      ['E4 D4 Bb4:0.5 Bb4:0.5', 'Bb'],
+      ['A4 F4 G4', 'F', [2,'C7']],
+      ['F4:2', 'F']
+    ], [0,2]),
+    score('bells', '铃儿响叮当', '詹姆斯·皮尔庞特', 104, 2, 4, [
+      ...bells,
+      ['E4 D4 D4 E4', 'Dm', [2,'G7']],
+      ['D4:2 G4:2', 'G', [2,'G7']],
+      ...bells,
+      ['G4 G4 F4 D4', 'G7'],
+      ['C4:4', 'C', [2,'C']]
+    ]),
+    // The opening theme in doubled note values, with its two-note pickup.
+    score('elise', '致爱丽丝', '贝多芬', 104, 3, 3, [
+      ['E5:0.5 D#5:0.5', 'E'],
+      ...elise,
+      ['B4:1.5 E4:0.5 G#4:0.5 B4:0.5', 'E'],
+      ['C5:1.5 E4:0.5 E5:0.5 D#5:0.5', 'Am', [2,'E']],
+      ...elise,
+      ['B4:1.5 E4:0.5 C5:0.5 B4:0.5', 'E7'],
+      ['A4:2', 'Am']
+    ], [0,0])
+  ];
+})();
+
+const featured=[
+ {
+  "name": "稻香",
+  "composer": "周杰伦",
+  "bvid": "BV12W4y1z7iG",
+  "duration": 224,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl daoxiang dx 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "孤勇者",
+  "composer": "陈奕迅",
+  "bvid": "BV1ff4y1K7ta",
+  "duration": 274,
+  "uploader": "酷我音乐",
+  "lookup": "陳奕迅 Eason Chan chenyixun cyx guyongzhe gyz easonchan eason"
+ },
+ {
+  "name": "晴天（校园回忆篇）",
+  "composer": "周杰伦",
+  "bvid": "BV1AP411F72S",
+  "duration": 122,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl qingtian qt 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "七里香",
+  "composer": "周杰伦",
+  "bvid": "BV1qD4y1U7fs",
+  "duration": 297,
+  "uploader": "音乐私藏馆",
+  "lookup": "qilixiang qlx 周傑倫 zhoujielun zjl JayChou jay 周董 周杰倫"
+ },
+ {
+  "name": "青花瓷（现场版）",
+  "composer": "周杰伦",
+  "bvid": "BV1cz4y1o7S6",
+  "duration": 236,
+  "uploader": "音乐私藏馆",
+  "lookup": "qinghuaci qhc 周傑倫 zhoujielun zjl JayChou jay 周董 周杰倫"
+ },
+ {
+  "name": "告白气球",
+  "composer": "周杰伦",
+  "bvid": "BV1mL411E7Fb",
+  "duration": 211,
+  "uploader": "音乐私藏馆",
+  "lookup": "告白氣球 gaobaiqiqiu gbqq 周傑倫 zhoujielun zjl JayChou jay 周董 周杰倫"
+ },
+ {
+  "name": "光年之外（现场版）",
+  "composer": "邓紫棋",
+  "bvid": "BV1GS4y1a7Y3",
+  "duration": 233,
+  "uploader": "棋音视V",
+  "lookup": "guangnianzhiwai gnzw 鄧紫棋 dengziqi dzq GEM"
+ },
+ {
+  "name": "泡沫（现场版）",
+  "composer": "邓紫棋",
+  "bvid": "BV1Me411d79p",
+  "duration": 269,
+  "uploader": "cskj95333",
+  "lookup": "paomo pm 鄧紫棋 dengziqi dzq GEM"
+ },
+ {
+  "name": "小幸运（现场版）",
+  "composer": "田馥甄",
+  "bvid": "BV1qf4y1F7dV",
+  "duration": 261,
+  "uploader": "全球好音乐",
+  "lookup": "小幸運 xiaoxingyun xxy tianfuzhen tfz hebe"
+ },
+ {
+  "name": "江南（现场版）",
+  "composer": "林俊杰",
+  "bvid": "BV17w41197v6",
+  "duration": 266,
+  "uploader": "音乐私藏馆",
+  "lookup": "jiangnan jn 林俊傑 linjunjie ljj jjlin jj"
+ },
+ {
+  "name": "向云端（春晚现场片段）",
+  "composer": "黄绮珊、檀健次",
+  "bvid": "BV1BC411z7o1",
+  "duration": 76,
+  "uploader": "视听中国",
+  "lookup": "向雲端 xiangyunduan xyd 黃綺珊 huangqishan hqs tanjianci tjc"
+ },
+ {
+  "name": "起风了",
+  "composer": "买辣椒也用券",
+  "bvid": "BV1zb411z7Si",
+  "duration": 314,
+  "uploader": "DL-卡卡雅",
+  "lookup": "起風了 qifengle qfl 買辣椒也用券 mailajiaoyeyongquan mljyyq 买辣椒也用卷"
+ },
+ {
+  "name": "童话",
+  "composer": "光良",
+  "bvid": "BV1TD4y1m73D",
+  "duration": 460,
+  "uploader": "MV录影带",
+  "lookup": "童話 tonghua th guangliang gl"
+ },
+ {
+  "name": "反乌托邦 Pt.2",
+  "composer": "亚细亚旷世奇才、洛天依、乌托邦P",
+  "bvid": "BV1epqZBVEPY",
+  "duration": 181,
+  "uploader": "亚细亚旷世奇才",
+  "lookup": "反烏托邦 Pt.2 fanwutuobangpt2 fwtbp2 亞細亞曠世奇才 yaxiyakuangshiqicai yxyksqc luotianyi lty 烏托邦P wutuobangp wtbp"
+ },
+ {
+  "name": "APT.（现场版）",
+  "composer": "ROSÉ、Bruno Mars",
+  "bvid": "BV1MXBaYGEp2",
+  "duration": 174,
+  "uploader": "网易云音乐",
+  "lookup": ""
+ },
+ {
+  "name": "大鱼（现场版）",
+  "composer": "周深",
+  "bvid": "BV1t741187Wk",
+  "duration": 299,
+  "uploader": "腾讯综艺",
+  "lookup": "大魚 dayu dy zhoushen zs charlie"
+ },
+ {
+  "name": "半岛铁盒（现场版）",
+  "composer": "周杰伦",
+  "bvid": "BV1TA4m157Kt",
+  "duration": 323,
+  "uploader": "音乐私藏馆",
+  "lookup": "半島鐵盒 bandaotiehe bdth 周傑倫 zhoujielun zjl JayChou jay 周董 周杰倫"
+ },
+ {
+  "name": "无拘",
+  "composer": "林俊杰",
+  "bvid": "BV1Hg411r75D",
+  "duration": 295,
+  "uploader": "永劫无间官方",
+  "lookup": "林俊傑 JJ Lin linjunjie ljj 無拘 wuju wj jjlin jj"
+ },
+ {
+  "name": "知足（现场版）",
+  "composer": "五月天、告五人",
+  "bvid": "BV1pT411W7AH",
+  "duration": 253,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt Accusefive gaowuren gwr zhizu zz mayday accusefive"
+ },
+ {
+  "name": "擒光",
+  "composer": "孙燕姿",
+  "bvid": "BV1YV4y1J7oJ",
+  "duration": 143,
+  "uploader": "腾讯音乐娱乐集团",
+  "lookup": "孫燕姿 Stefanie Sun sunyanzi syz qinguang qg"
+ },
+ {
+  "name": "说好不哭",
+  "composer": "周杰伦、五月天阿信",
+  "bvid": "BV1DB4y147p6",
+  "duration": 232,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl Mayday wuyuetian wyt shuohaobuku shbk 說好不哭 周傑倫 JayChou jay 周董 wuyuetianaxin wytax"
+ },
+ {
+  "name": "GLORIA",
+  "composer": "邓紫棋",
+  "bvid": "BV1kd4y1N7sb",
+  "duration": 252,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq GEM"
+ },
+ {
+  "name": "唯一",
+  "composer": "告五人",
+  "bvid": "BV12p4y1w7mA",
+  "duration": 272,
+  "uploader": "相信音乐",
+  "lookup": "Accusefive gaowuren gwr weiyi wy accusefive"
+ },
+ {
+  "name": "最伟大的作品",
+  "composer": "周杰伦",
+  "bvid": "BV1ua411p7iA",
+  "duration": 307,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl zuiweidadezuopin 最偉大的作品 zwddzp 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "恋爱ING（现场版）",
+  "composer": "五月天",
+  "bvid": "BV1r94y1a7hq",
+  "duration": 197,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt 戀愛ING lianaiing lai mayday"
+ },
+ {
+  "name": "达拉崩吧（现场版）",
+  "composer": "周深、五月天",
+  "bvid": "BV1hB5763Ee5",
+  "duration": 233,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt zhoushen zs 達拉崩吧 dalabengba dlbb charlie mayday"
+ },
+ {
+  "name": "等你下课",
+  "composer": "周杰伦、杨瑞代",
+  "bvid": "BV1DB4y157PH",
+  "duration": 271,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl dengnixiake 等你下課 dnxk 周傑倫 JayChou jay 周董 楊瑞代 yangruidai yrd"
+ },
+ {
+  "name": "你不是第一个离开的人",
+  "composer": "邓紫棋",
+  "bvid": "BV1gB4y1z78T",
+  "duration": 222,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq 你不是第一個離開的人 nibushidiyigelikaideren nbsdyglkdr GEM"
+ },
+ {
+  "name": "为你写下这首情歌（现场版）",
+  "composer": "五月天、邓紫棋",
+  "bvid": "BV1jK411i7W7",
+  "duration": 240,
+  "uploader": "相信音乐",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq Mayday wuyuetian wyt 為你寫下這首情歌 weinixiexiazheshouqingge wnxxzsqg mayday GEM"
+ },
+ {
+  "name": "归来",
+  "composer": "周深",
+  "bvid": "BV1xiVtzzEy4",
+  "duration": 239,
+  "uploader": "周深工作室",
+  "lookup": "zhoushen zs 歸來 guilai gl charlie"
+ },
+ {
+  "name": "红颜如霜",
+  "composer": "周杰伦",
+  "bvid": "BV1SR4y1D7wV",
+  "duration": 258,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 紅顏如霜 hongyanrushuang hyrs 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "刻在我心底的名字（现场版）",
+  "composer": "五月天",
+  "bvid": "BV14C4y1f7yD",
+  "duration": 321,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt kezaiwoxindidemingzi kzwxddmz mayday"
+ },
+ {
+  "name": "最后之后",
+  "composer": "孙燕姿",
+  "bvid": "BV19k4y1U7dV",
+  "duration": 282,
+  "uploader": "酷狗音乐",
+  "lookup": "孫燕姿 Stefanie Sun sunyanzi syz 最後之後 zuihouzhihou zhzh"
+ },
+ {
+  "name": "如烟（现场版）",
+  "composer": "周深、五月天",
+  "bvid": "BV1iG5n6dErE",
+  "duration": 342,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt zhoushen zs 如煙 ruyan ry charlie mayday"
+ },
+ {
+  "name": "任天堂",
+  "composer": "邓紫棋",
+  "bvid": "BV1W3CGziEyk",
+  "duration": 220,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq rentiantang rtt GEM"
+ },
+ {
+  "name": "粉色海洋",
+  "composer": "周杰伦",
+  "bvid": "BV1Yv4y1c7gF",
+  "duration": 182,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl fensehaiyang fshy 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "后来的我们（现场版）",
+  "composer": "宋雨琦、五月天",
+  "bvid": "BV1516iBfEF6",
+  "duration": 213,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt 後來的我們 houlaidewomen hldwm songyuqi syq mayday"
+ },
+ {
+  "name": "我想要占据你",
+  "composer": "告五人",
+  "bvid": "BV1sN4y1X7QJ",
+  "duration": 253,
+  "uploader": "相信音乐",
+  "lookup": "Accusefive gaowuren gwr 我想要佔據你 woxiangyaozhanjuni wxyzjn accusefive"
+ },
+ {
+  "name": "夜的尽头",
+  "composer": "邓紫棋",
+  "bvid": "BV1z8411t7tB",
+  "duration": 288,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq 夜的盡頭 yedejintou ydjt GEM"
+ },
+ {
+  "name": "不爱我就拉倒",
+  "composer": "周杰伦",
+  "bvid": "BV1rd4y1d7kQ",
+  "duration": 251,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 不愛我就拉倒 buaiwojiuladao bawjld 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "圣诞星",
+  "composer": "周杰伦",
+  "bvid": "BV1Dg4y1C7wq",
+  "duration": 183,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 聖誕星 shengdanxing sdx 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "冰河时代",
+  "composer": "邓紫棋",
+  "bvid": "BV1bt4y1E7UU",
+  "duration": 222,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq 冰河時代 bingheshidai bhsd GEM"
+ },
+ {
+  "name": "在这座城市遗失了你",
+  "composer": "告五人",
+  "bvid": "BV1cp4y1t7tv",
+  "duration": 398,
+  "uploader": "相信音乐",
+  "lookup": "Accusefive gaowuren gwr 在這座城市遺失了你 zaizhezuochengshiyishileni zzzcsysln accusefive"
+ },
+ {
+  "name": "还在流浪",
+  "composer": "周杰伦",
+  "bvid": "BV1Da411n793",
+  "duration": 266,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 還在流浪 haizailiulang hzll 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "天空没有极限",
+  "composer": "邓紫棋",
+  "bvid": "BV1fd4y1T72J",
+  "duration": 329,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq 天空沒有極限 tiankongmeiyoujixian tkmyjx GEM"
+ },
+ {
+  "name": "只有我和你的地方",
+  "composer": "邓紫棋",
+  "bvid": "BV1qW4y1h7wv",
+  "duration": 216,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq zhiyouwohenidedefang zywhnddf GEM"
+ },
+ {
+  "name": "你的神曲",
+  "composer": "五月天",
+  "bvid": "BV1L84y1q7LU",
+  "duration": 221,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt nideshenqu ndsq mayday"
+ },
+ {
+  "name": "错过的烟火",
+  "composer": "周杰伦",
+  "bvid": "BV1vB4y1k7AK",
+  "duration": 256,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 錯過的煙火 cuoguodeyanhuo cgdyh 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "老人与海",
+  "composer": "邓紫棋",
+  "bvid": "BV1Ta41137HH",
+  "duration": 197,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq 老人與海 laorenyuhai lryh GEM"
+ },
+ {
+  "name": "少年与海",
+  "composer": "邓紫棋",
+  "bvid": "BV1gU4y1r73F",
+  "duration": 229,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq 少年與海 shaonianyuhai snyh GEM"
+ },
+ {
+  "name": "让世界暂停一分钟",
+  "composer": "邓紫棋",
+  "bvid": "BV1XW4y1i72L",
+  "duration": 239,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq 讓世界暫停一分鐘 rangshijiezantingyifenzhong rsjztyfz GEM"
+ },
+ {
+  "name": "一念之间",
+  "composer": "告五人",
+  "bvid": "BV1QD4y1P7ui",
+  "duration": 367,
+  "uploader": "相信音乐",
+  "lookup": "Accusefive gaowuren gwr 一念之間 yinianzhijian ynzj accusefive"
+ },
+ {
+  "name": "棠棣赋",
+  "composer": "五月天阿信",
+  "bvid": "BV1R6sk6GEKT",
+  "duration": 226,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt 棠棣賦 tangdifu tdf wuyuetianaxin wytax"
+ },
+ {
+  "name": "I DO",
+  "composer": "周杰伦",
+  "bvid": "BV1d49WB8EXP",
+  "duration": 217,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "白色",
+  "composer": "白安",
+  "bvid": "BV1Xp4y1F74b",
+  "duration": 256,
+  "uploader": "相信音乐",
+  "lookup": "baise bs baian ba"
+ },
+ {
+  "name": "倒影",
+  "composer": "周杰伦",
+  "bvid": "BV12o4y1V78X",
+  "duration": 234,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl daoying dy 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "太阳之子",
+  "composer": "周杰伦",
+  "bvid": "BV162QqBTE8G",
+  "duration": 419,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 太陽之子 taiyangzhizi tyzz 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "七月的极光",
+  "composer": "周杰伦",
+  "bvid": "BV17zLC68EQG",
+  "duration": 190,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 七月的極光 qiyuedejiguang qydjg 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "HELL",
+  "composer": "邓紫棋",
+  "bvid": "BV1oF411w7Kv",
+  "duration": 250,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq GEM"
+ },
+ {
+  "name": "我们都活在进化之中",
+  "composer": "五月天阿信、告五人、白安",
+  "bvid": "BV1s14y1p7tx",
+  "duration": 193,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt Accusefive gaowuren gwr 我們都活在進化之中 womendouhuozaijinhuazhizhong wmdhzjhzz wuyuetianaxin wytax accusefive baian ba"
+ },
+ {
+  "name": "不想回家",
+  "composer": "邓紫棋",
+  "bvid": "BV1vg411r7mq",
+  "duration": 279,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq buxianghuijia bxhj GEM"
+ },
+ {
+  "name": "女儿殿下",
+  "composer": "周杰伦",
+  "bvid": "BV1ZSJM6zEFv",
+  "duration": 225,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 女兒殿下 nuerdianxia nedx 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "FIND YOU",
+  "composer": "邓紫棋",
+  "bvid": "BV1ve4y1o7k3",
+  "duration": 264,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq GEM"
+ },
+ {
+  "name": "淘金小镇",
+  "composer": "周杰伦",
+  "bvid": "BV15oXnBJE43",
+  "duration": 267,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 淘金小鎮 taojinxiaozhen tjxz 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "爱琴海",
+  "composer": "周杰伦",
+  "bvid": "BV1KgSdBZELv",
+  "duration": 217,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 愛琴海 aiqinhai aqh 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "谁稀罕",
+  "composer": "周杰伦",
+  "bvid": "BV1zToVB5ExW",
+  "duration": 263,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 誰稀罕 sheixihan sxh 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "乡间的路",
+  "composer": "周杰伦",
+  "bvid": "BV1HcQxBuEBp",
+  "duration": 213,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 鄉間的路 xiangjiandelu xjdl 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "离心力",
+  "composer": "邓紫棋",
+  "bvid": "BV1324y1Z7F9",
+  "duration": 361,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq 離心力 lixinli lxl GEM"
+ },
+ {
+  "name": "受难曲",
+  "composer": "邓紫棋",
+  "bvid": "BV1wv4y1F7tF",
+  "duration": 183,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq 受難曲 shounanqu snq GEM"
+ },
+ {
+  "name": "西西里",
+  "composer": "周杰伦",
+  "bvid": "BV17mYV6WEe5",
+  "duration": 234,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl xixili xxl 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "稻香（摇滚版）",
+  "composer": "周杰伦、五月天",
+  "bvid": "BV1FL9pY6ERf",
+  "duration": 153,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl Mayday wuyuetian wyt daoxiang dx 周傑倫 JayChou jay 周董 mayday"
+ },
+ {
+  "name": "外人（现场版）",
+  "composer": "五月天、萧秉治",
+  "bvid": "BV1yV4y1y7wx",
+  "duration": 274,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt wairen wr mayday 蕭秉治 xiaobingzhi xbz"
+ },
+ {
+  "name": "湘女多情",
+  "composer": "周杰伦",
+  "bvid": "BV1VY1szoEN3",
+  "duration": 239,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl xiangnuduoqing xndq 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "Try",
+  "composer": "派伟俊、周杰伦",
+  "bvid": "BV1d24y1m7ab",
+  "duration": 238,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl 派偉俊 paiweijun pwj 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "恒星不忘",
+  "composer": "周杰伦、言承旭、吴建豪、周渝民、五月天阿信",
+  "bvid": "BV16T27BeECZ",
+  "duration": 300,
+  "uploader": "相信音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl Mayday wuyuetian wyt 恆星不忘 hengxingbuwang hxbw 周傑倫 JayChou jay 周董 yanchengxu ycx 吳建豪 wujianhao wjh zhouyumin zym wuyuetianaxin wytax"
+ },
+ {
+  "name": "那些女孩教我的事",
+  "composer": "李现、五月天阿信",
+  "bvid": "BV1usp46nEGU",
+  "duration": 202,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt naxienuhaijiaowodeshi nxnhjwds 李現 lixian lx wuyuetianaxin wytax"
+ },
+ {
+  "name": "Alive（现场版）",
+  "composer": "王嘉尔、五月天阿信",
+  "bvid": "BV11NbK6NEuR",
+  "duration": 271,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt 王嘉爾 wangjiaer wje wuyuetianaxin wytax"
+ },
+ {
+  "name": "爱人啊（现场版）",
+  "composer": "言承旭、五月天阿信",
+  "bvid": "BV1wwi7BkEGF",
+  "duration": 228,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt 愛人啊 airena ara yanchengxu ycx wuyuetianaxin wytax"
+ },
+ {
+  "name": "今夜让我带你高飞远走",
+  "composer": "刘宇宁、五月天阿信、言承旭、吴建豪、周渝民",
+  "bvid": "BV1QFx56fEfN",
+  "duration": 247,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt 今夜讓我帶你高飛遠走 jinyerangwodainigaofeiyuanzou jyrwdngfyz 劉宇寧 liuyuning lyn wuyuetianaxin wytax yanchengxu ycx 吳建豪 wujianhao wjh zhouyumin zym"
+ },
+ {
+  "name": "无双的王者（现场版）",
+  "composer": "邓紫棋",
+  "bvid": "BV1x84y1r7BK",
+  "duration": 200,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq 無雙的王者 wushuangdewangzhe wsdwz GEM"
+ },
+ {
+  "name": "天空没有极限（现场版）",
+  "composer": "邓紫棋、五月天",
+  "bvid": "BV1d3411S71p",
+  "duration": 282,
+  "uploader": "GEM鄧紫棋",
+  "lookup": "鄧紫棋 G.E.M. dengziqi dzq Mayday wuyuetian wyt 天空沒有極限 tiankongmeiyoujixian tkmyjx GEM mayday"
+ },
+ {
+  "name": "Radio (Dum-Dum)（现场版）",
+  "composer": "宋雨琦、五月天",
+  "bvid": "BV13nUjB9EZt",
+  "duration": 176,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt songyuqi syq mayday"
+ },
+ {
+  "name": "我是如此相信",
+  "composer": "周杰伦",
+  "bvid": "BV1kW4y117N6",
+  "duration": 266,
+  "uploader": "杰威尔音乐",
+  "lookup": "周杰倫 Jay Chou zhoujielun zjl woshirucixiangxin wsrcxx 周傑倫 JayChou jay 周董"
+ },
+ {
+  "name": "在这里等你",
+  "composer": "告五人",
+  "bvid": "BV1m9bW6sEAd",
+  "duration": 296,
+  "uploader": "相信音乐",
+  "lookup": "Accusefive gaowuren gwr 在這裡等你 zaizhelidengni zzldn accusefive"
+ },
+ {
+  "name": "有太多不能讲",
+  "composer": "告五人",
+  "bvid": "BV1JJ8DzqEkM",
+  "duration": 220,
+  "uploader": "相信音乐",
+  "lookup": "Accusefive gaowuren gwr 有太多不能講 youtaiduobunengjiang ytdbnj accusefive"
+ },
+ {
+  "name": "又到天黑",
+  "composer": "告五人",
+  "bvid": "BV1Mx4y1E78w",
+  "duration": 339,
+  "uploader": "相信音乐",
+  "lookup": "Accusefive gaowuren gwr youdaotianhei ydth accusefive"
+ },
+ {
+  "name": "泪海（现场版）",
+  "composer": "周深",
+  "bvid": "BV1L4ez6oE9u",
+  "duration": 207,
+  "uploader": "周深工作室",
+  "lookup": "zhoushen zs 淚海 leihai lh charlie"
+ },
+ {
+  "name": "时间啊（现场版）",
+  "composer": "周深",
+  "bvid": "BV1moZCBjE7t",
+  "duration": 288,
+  "uploader": "周深工作室",
+  "lookup": "zhoushen zs 時間啊 shijiana sja charlie"
+ },
+ {
+  "name": "星鱼",
+  "composer": "周深",
+  "bvid": "BV1Yu41197uq",
+  "duration": 280,
+  "uploader": "酷我音乐",
+  "lookup": "zhoushen zs 星魚 xingyu xy charlie"
+ },
+ {
+  "name": "带你飞",
+  "composer": "告五人",
+  "bvid": "BV1nc411P7HS",
+  "duration": 294,
+  "uploader": "相信音乐",
+  "lookup": "Accusefive gaowuren gwr 帶你飛 dainifei dnf accusefive"
+ },
+ {
+  "name": "在凌晨睡着的自己",
+  "composer": "告五人",
+  "bvid": "BV1mP4y1v7RM",
+  "duration": 322,
+  "uploader": "相信音乐",
+  "lookup": "Accusefive gaowuren gwr 在凌晨睡著的自己 zailingchenshuizhedeziji zlcszdzj accusefive"
+ },
+ {
+  "name": "唯一（现场版）",
+  "composer": "五月天、告五人",
+  "bvid": "BV1Yg4y1K7ZB",
+  "duration": 286,
+  "uploader": "相信音乐",
+  "lookup": "Mayday wuyuetian wyt Accusefive gaowuren gwr weiyi wy mayday accusefive"
+ },
+ {
+  "name": "花海",
+  "composer": "周杰伦",
+  "bvid": "BV1iJ411e7ZH",
+  "duration": 266,
+  "uploader": "zyl2012_音乐无限",
+  "lookup": "huahai hh 周傑倫 zhoujielun zjl JayChou jay 周董 周杰倫"
+ },
+ {
+  "name": "兰亭序（国风片段）",
+  "composer": "周杰伦",
+  "bvid": "BV1S8411A7yk",
+  "duration": 122,
+  "uploader": "杰威尔音乐",
+  "lookup": "蘭亭序 lantingxu ltx 周傑倫 zhoujielun zjl JayChou jay 周董 周杰倫"
+ },
+ {
+  "name": "给你一瓶魔法药水（现场版）",
+  "composer": "告五人",
+  "bvid": "BV1J14y177Cb",
+  "duration": 267,
+  "uploader": "酷狗音乐",
+  "lookup": "給你一瓶魔法藥水 geiniyipingmofayaoshui gnypmfys gaowuren gwr accusefive"
+ },
+ {
+  "name": "小美满（现场版）",
+  "composer": "周深",
+  "bvid": "BV17hVBzXEgW",
+  "duration": 202,
+  "uploader": "周深工作室",
+  "lookup": "小美滿 xiaomeiman xmm zhoushen zs charlie"
+ },
+ {
+  "name": "奢香夫人（现场版）",
+  "composer": "凤凰传奇",
+  "bvid": "BV1Zs41147o8",
+  "duration": 311,
+  "uploader": "丫头琦",
+  "lookup": "shexiangfuren sxfr 鳳凰傳奇 fenghuangchuanqi fhcq"
+ },
+ {
+  "name": "爱你",
+  "composer": "王心凌",
+  "bvid": "BV1vx42117tS",
+  "duration": 221,
+  "uploader": "凌盟lemon",
+  "lookup": "愛你 aini an wangxinling wxl cyndi"
+ },
+ {
+  "name": "爱人错过（现场版）",
+  "composer": "五月天、告五人",
+  "bvid": "BV1VJHmzhE49",
+  "duration": 307,
+  "uploader": "相遇五月天",
+  "lookup": "愛人錯過 airencuoguo arcg wuyuetian wyt mayday gaowuren gwr accusefive"
+ },
+ {
+  "name": "这样很好",
+  "composer": "陈奕迅",
+  "bvid": "BV1aiDSYFEJX",
+  "duration": 280,
+  "uploader": "无畏契约",
+  "lookup": "這樣很好 zheyanghenhao zyhh 陳奕迅 chenyixun cyx easonchan eason"
+ },
+ {
+  "name": "阳光彩虹小白马",
+  "composer": "大张伟",
+  "bvid": "BV1fE421L7Vy",
+  "duration": 260,
+  "uploader": "驰放音乐分享",
+  "lookup": "陽光彩虹小白馬 yangguangcaihongxiaobaima ygchxbm 大張偉 dazhangwei dzw"
+ },
+ {
+  "name": "光亮",
+  "composer": "周深",
+  "bvid": "BV1BQ4y1m7b6",
+  "duration": 305,
+  "uploader": "酷我音乐",
+  "lookup": "guangliang gl zhoushen zs charlie"
+ },
+ {
+  "name": "My Only",
+  "composer": "周深",
+  "bvid": "BV1DS4y1T7NP",
+  "duration": 153,
+  "uploader": "酷我音乐",
+  "lookup": "zhoushen zs charlie"
+ },
+ {
+  "name": "万里",
+  "composer": "周深",
+  "bvid": "BV1TuzcBCEtQ",
+  "duration": 146,
+  "uploader": "周深工作室",
+  "lookup": "萬里 wanli wl zhoushen zs charlie"
+ },
+ {
+  "name": "夏天的海冬天的雪",
+  "composer": "告五人",
+  "bvid": "BV1FZBsBNEg1",
+  "duration": 307,
+  "uploader": "相信音乐",
+  "lookup": "xiatiandehaidongtiandexue xtdhdtdx gaowuren gwr accusefive"
+ },
+ {
+  "name": "暴风少年",
+  "composer": "张杰",
+  "bvid": "BV1LurZBoEFZ",
+  "duration": 216,
+  "uploader": "逆战未来",
+  "lookup": "暴風少年 baofengshaonian bfsn 張傑 zhangjie zj"
+ },
+ {
+  "name": "从未见过的海",
+  "composer": "告五人",
+  "bvid": "BV1cfAzemEGk",
+  "duration": 314,
+  "uploader": "相信音乐",
+  "lookup": "從未見過的海 congweijianguodehai cwjgdh gaowuren gwr accusefive"
+ },
+ {
+  "name": "将错就对",
+  "composer": "告五人",
+  "bvid": "BV1kD4tzKEGi",
+  "duration": 288,
+  "uploader": "相信音乐",
+  "lookup": "將錯就對 jiangcuojiudui jcjd gaowuren gwr accusefive"
+ },
+ {
+  "name": "黑夜狂奔",
+  "composer": "告五人",
+  "bvid": "BV17UGJzvEK4",
+  "duration": 335,
+  "uploader": "相信音乐",
+  "lookup": "heiyekuangben hykb gaowuren gwr accusefive"
+ },
+ {
+  "name": "刚好",
+  "composer": "白安",
+  "bvid": "BV1Yh4y187V4",
+  "duration": 264,
+  "uploader": "相信音乐",
+  "lookup": "剛好 ganghao gh baian ba"
+ },
+ {
+  "name": "没有人写歌给你过吧",
+  "composer": "白安",
+  "bvid": "BV1EF411m7rA",
+  "duration": 353,
+  "uploader": "相信音乐",
+  "lookup": "沒有人寫歌給你過吧 meiyourenxiegegeiniguoba myrxggngb baian ba"
+ },
+ {
+  "name": "女孩（现场版）",
+  "composer": "五月天、韦礼安",
+  "bvid": "BV1Z7a4zqE6p",
+  "duration": 209,
+  "uploader": "相遇五月天",
+  "lookup": "nuhai nh wuyuetian wyt mayday 韋禮安 weilian wla"
+ },
+ {
+  "name": "逆光（现场版）",
+  "composer": "五月天、孙燕姿",
+  "bvid": "BV1GQcGeDE2o",
+  "duration": 294,
+  "uploader": "相遇五月天",
+  "lookup": "niguang ng wuyuetian wyt mayday 孫燕姿 sunyanzi syz"
+ },
+ {
+  "name": "玫瑰少年（现场翻唱）",
+  "composer": "五月天、刘芯妤",
+  "bvid": "BV1gmCXBVEyF",
+  "duration": 242,
+  "uploader": "相遇五月天",
+  "lookup": "meiguishaonian mgsn wuyuetian wyt mayday 劉芯妤 liuxinyu lxy"
+ },
+ {
+  "name": "带你去逛街（现场版）",
+  "composer": "五月天、萧煌奇",
+  "bvid": "BV1bmxjz1ETJ",
+  "duration": 254,
+  "uploader": "相遇五月天",
+  "lookup": "帶你去逛街 dainiquguangjie dnqgj wuyuetian wyt mayday 蕭煌奇 xiaohuangqi xhq"
+ },
+ {
+  "name": "洗衣机（现场版）",
+  "composer": "五月天",
+  "bvid": "BV1udEuzrEuw",
+  "duration": 239,
+  "uploader": "相遇五月天",
+  "lookup": "洗衣機 xiyiji xyj wuyuetian wyt mayday"
+ },
+ {
+  "name": "像晴天像雨天任性（现场版）",
+  "composer": "五月天、汪苏泷",
+  "bvid": "BV1DFhVzUEPa",
+  "duration": 208,
+  "uploader": "相遇五月天",
+  "lookup": "xiangqingtianxiangyutianrenxing xqtxytrx wuyuetian wyt mayday 汪蘇瀧 wangsulong wsl"
+ },
+ {
+  "name": "如果我们不曾相遇（现场版）",
+  "composer": "五月天",
+  "bvid": "BV14NgLzhENA",
+  "duration": 214,
+  "uploader": "相遇五月天",
+  "lookup": "如果我們不曾相遇 ruguowomenbucengxiangyu rgwmbcxy wuyuetian wyt mayday"
+ },
+ {
+  "name": "云裳羽衣曲（现场版）",
+  "composer": "周深",
+  "bvid": "BV11MiGBAEXQ",
+  "duration": 299,
+  "uploader": "周深工作室",
+  "lookup": "雲裳羽衣曲 yunshangyuyiqu ysyyq zhoushen zs charlie"
+ },
+ {
+  "name": "渡",
+  "composer": "周深",
+  "bvid": "BV1ed7q63EcH",
+  "duration": 155,
+  "uploader": "周深工作室",
+  "lookup": "du d zhoushen zs charlie"
+ },
+ {
+  "name": "热烈盛开（现场版）",
+  "composer": "周深",
+  "bvid": "BV1vHDyBCEDW",
+  "duration": 251,
+  "uploader": "周深工作室",
+  "lookup": "熱烈盛開 relieshengkai rlsk zhoushen zs charlie"
+ },
+ {
+  "name": "红星闪闪亮（现场翻唱）",
+  "composer": "周深",
+  "bvid": "BV1A142187ea",
+  "duration": 195,
+  "uploader": "周深工作室",
+  "lookup": "紅星閃閃亮 hongxingshanshanliang hxssl zhoushen zs charlie"
+ },
+ {
+  "name": "笑忘歌（现场版）",
+  "composer": "五月天、F4",
+  "bvid": "BV1x98uzAE26",
+  "duration": 304,
+  "uploader": "相遇五月天",
+  "lookup": "xiaowangge xwg wuyuetian wyt mayday"
+ },
+ {
+  "name": "任性（现场版）",
+  "composer": "五月天",
+  "bvid": "BV1dP6DYCERm",
+  "duration": 258,
+  "uploader": "相遇五月天",
+  "lookup": "renxing rx wuyuetian wyt mayday"
+ },
+ {
+  "name": "快乐的事记不起",
+  "composer": "告五人",
+  "bvid": "BV1LCkjBjEhY",
+  "duration": 262,
+  "uploader": "相信音乐",
+  "lookup": "快樂的事記不起 kuailedeshijibuqi kldsjbq gaowuren gwr accusefive"
+ },
+ {
+  "name": "我天生（有梦版）",
+  "composer": "告五人",
+  "bvid": "BV1GPfTYhE9i",
+  "duration": 307,
+  "uploader": "相信音乐",
+  "lookup": "wotiansheng wts gaowuren gwr accusefive"
+ },
+ {
+  "name": "没有人会为了我改变",
+  "composer": "告五人",
+  "bvid": "BV19c9MYXE2w",
+  "duration": 312,
+  "uploader": "相信音乐",
+  "lookup": "沒有人會為了我改變 meiyourenhuiweilewogaibian myrhwlwgb gaowuren gwr accusefive"
+ },
+ {
+  "name": "从没去过巴塞隆纳",
+  "composer": "告五人",
+  "bvid": "BV11r26BzETK",
+  "duration": 289,
+  "uploader": "相信音乐",
+  "lookup": "從沒去過巴塞隆納 congmeiquguobasailongna cmqgbsln gaowuren gwr accusefive"
+ },
+ {
+  "name": "愈合（坠落篇）",
+  "composer": "告五人",
+  "bvid": "BV1zUYQz7EUq",
+  "duration": 343,
+  "uploader": "相信音乐",
+  "lookup": "yuhe yh gaowuren gwr accusefive"
+ },
+ {
+  "name": "战·永不言败",
+  "composer": "周深",
+  "bvid": "BV19hqkYGEXZ",
+  "duration": 182,
+  "uploader": "周深工作室",
+  "lookup": "戰·永不言敗 zhanyongbuyanbai zybyb zhoushen zs charlie"
+ },
+ {
+  "name": "生如歌",
+  "composer": "周深",
+  "bvid": "BV1kTk1zWEfh",
+  "duration": 274,
+  "uploader": "周深工作室",
+  "lookup": "shengruge srg zhoushen zs charlie"
+ },
+ {
+  "name": "大梦归",
+  "composer": "周深",
+  "bvid": "BV1pvY369E6U",
+  "duration": 146,
+  "uploader": "周深工作室",
+  "lookup": "大夢歸 damenggui dmg zhoushen zs charlie"
+ },
+ {
+  "name": "许卿安",
+  "composer": "周深",
+  "bvid": "BV1z86gYeE3D",
+  "duration": 266,
+  "uploader": "周深工作室",
+  "lookup": "許卿安 xuqingan xqa zhoushen zs charlie"
+ },
+ {
+  "name": "我的对",
+  "composer": "周深",
+  "bvid": "BV1U7HjzhEW4",
+  "duration": 254,
+  "uploader": "周深工作室",
+  "lookup": "我的對 wodedui wdd zhoushen zs charlie"
+ },
+ {
+  "name": "消散人潮",
+  "composer": "周深",
+  "bvid": "BV17fP8eSEXi",
+  "duration": 202,
+  "uploader": "周深工作室",
+  "lookup": "xiaosanrenchao xsrc zhoushen zs charlie"
+ },
+ {
+  "name": "玦恋",
+  "composer": "周深",
+  "bvid": "BV1cK4y1G7Nv",
+  "duration": 260,
+  "uploader": "酷我音乐",
+  "lookup": "玦戀 juelian jl zhoushen zs charlie"
+ },
+ {
+  "name": "相拥不放",
+  "composer": "周深",
+  "bvid": "BV1LTr1YcE1i",
+  "duration": 129,
+  "uploader": "周深工作室",
+  "lookup": "相擁不放 xiangyongbufang xybf zhoushen zs charlie"
+ },
+ {
+  "name": "浣花落",
+  "composer": "周深",
+  "bvid": "BV1i4HQzGEJJ",
+  "duration": 151,
+  "uploader": "周深工作室",
+  "lookup": "huanhualuo hhl zhoushen zs charlie"
+ }
+];
+
+// Input is the media clock, not wall time. No audio, DOM or timer dependencies.
+class LiveBeat {
+  constructor(bpm = 0) {
+    this.prior = bpm >= 55 && bpm <= 165 ? +bpm : 0;
+    this.reset();
+  }
+
+  reset() {
+    this.last = -Infinity;
+    this.events = [];
+    this.floor = 0;
+    this.lock = this.proposal = null;
+  }
+
+  push(time, bass, mid, high) {
+    if (![time, bass, mid, high].every(Number.isFinite) || time < 0) return null;
+    const dt = time - this.last;
+    if (dt <= 0 && dt > -0.15) return null; // paused or noisy player timestamps
+    if (dt < 0 || dt > 0.45) {
+      this.reset();
+      this.last = time;
+      this.next = time + 2.45;
+      this.prev = [bass, mid, high];
+      return null;
+    }
+    this.last = time;
+    // Positive changes per band: bass carries more timing information than hi-hats.
+    const a = this.prev;
+    const flux = 1.6 * Math.max(0, bass - a[0]) +
+                 0.8 * Math.max(0, mid - a[1]) + 0.34 * Math.max(0, high - a[2]);
+    a[0] = bass; a[1] = mid; a[2] = high;
+    const hits = this.events;
+    if (flux > 0.002 + this.floor * 1.9) {
+      const t = time - Math.min(0.03, dt * 0.5), p = hits[hits.length - 1];
+      if (!p || t - p.t >= 0.105) hits.push({t, flux});
+      else if (flux > p.flux) { p.t = t; p.flux = flux; }
+    }
+    this.floor += (flux - this.floor) * Math.min(1, dt / 0.6);
+    while (hits.length && hits[0].t < time - 10) hits.shift();
+    if (time < this.next) return null;
+    this.next = time + 1.3;
+    if (hits.length < 4 || time - hits[hits.length - 1].t > 1.22) return null;
+    return this.estimate(time);
+  }
+
+  estimate(now) {
+    const sorted = this.events.map(e => e.flux).sort((a, b) => a - b);
+    const ref = sorted[Math.floor(sorted.length * 0.86)];
+    const pts = [];
+    let total = 0;
+    for (const e of this.events) {
+      if (e.flux < 0.30 * ref) continue;
+      const weight = Math.min(1.15, e.flux / ref) ** 0.9;
+      pts.push({t:e.t, w:weight}); total += weight;
+    }
+    if (pts.length < 4 || now - pts[pts.length - 1].t > 1.22) return null;
+
+    // Fold onsets into a phase histogram per tempo. Reward both capture of
+    // the strong attacks and full coverage of the implied beat grid.
+    const old = this.lock, seed = old ? old.bpm : this.prior;
+    const bins = new Float64Array(32);
+    const span = pts[pts.length - 1].t - pts[0].t;
+    let best = 0, period = 0, anchor = 0;
+    for (let k = 110; k <= 330; k++) {
+      const bpm = k / 2, d = 60 / bpm;
+      bins.fill(0);
+      for (const p of pts) {
+        const f = p.t / d * 32, i = Math.floor(f), x = f - i;
+        bins[i & 31] += p.w * (1 - x);
+        bins[(i + 1) & 31] += p.w * x;
+      }
+      const count = span / d + 1;
+      const bias = (seed ? 0.32 * Math.exp(-(((bpm - seed) / 4) ** 2)) : 0) +
+                   0.04 * Math.exp(-(((bpm - 106) / 35) ** 2));
+      for (let i = 0; i < 32; i++) {
+        const support = bins[i] + 0.91 * (bins[(i - 1) & 31] + bins[(i + 1) & 31])
+            + 0.67 * (bins[(i - 2) & 31] + bins[(i + 2) & 31])
+            + 0.38 * (bins[(i - 3) & 31] + bins[(i + 3) & 31])
+            + 0.16 * (bins[(i - 4) & 31] + bins[(i + 4) & 31]);
+        const score = support * support / (total * count) * (1 + bias);
+        if (score > best) { best = score; period = d; anchor = d * i / 32; }
+      }
+    }
+    if (best < (old ? 0.21 : 0.28)) return null;
+
+    // Fit matched attacks in seconds, not in bins. Two passes refine phase
+    // and fractional tempo even when the capture rate is uneven.
+    for (let pass = 0; pass < 2; pass++) {
+      let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, n = 0, recent = -Infinity;
+      for (const p of pts) {
+        const x = Math.round((p.t - anchor) / period);
+        const error = p.t - (anchor + x * period);
+        const r = error / Math.min(0.083, period * 0.15);
+        if (Math.abs(r) >= 1) continue;
+        const w = p.w * (1 - r * r);
+        sw += w; sx += w * x; sy += w * p.t;
+        sxx += w * x * x; sxy += w * x * p.t;
+        n++; recent = p.t;
+      }
+      const need = old || Math.abs(60 / period - seed) < 4 ? 4 : 5;
+      if (n < need || sw < 0.37 * total || sw < 0.37 * (span / period + 1) ||
+          now - recent > Math.max(1.1, 2.2 * period)) return null;
+      const variance = sw * sxx - sx * sx;
+      if (variance <= 0) return null;
+      period = Math.max(60 / 165, Math.min(60 / 55, (sw * sxy - sx * sy) / variance));
+      anchor = (sy - period * sx) / sw;
+    }
+    let bpm = 60 / period;
+    if (old) {
+      const near = old.anchor + Math.round((now - old.anchor) * old.bpm / 60) * 60 / old.bpm;
+      const diff = anchor + Math.round((near - anchor) / period) * period - near;
+      if (Math.abs(bpm - old.bpm) > old.bpm * 0.05 || Math.abs(diff) > 0.21 * period) {
+        // A tempo or phase jump must persist through two consecutive readings.
+        const last = this.proposal;
+        this.proposal = {bpm, anchor, at:now};
+        if (!last || now - last.at > 2.8 || Math.abs(last.bpm - bpm) > 3 ||
+            Math.abs((last.anchor - anchor) / period - Math.round((last.anchor - anchor) / period)) > 0.18)
+          return null;
+      } else {
+        bpm = 0.6 * old.bpm + 0.4 * bpm;
+        anchor = near + 0.6 * diff;
+      }
+    }
+    this.proposal = null;
+    bpm = Math.round(bpm * 100) / 100;
+    period = 60 / bpm;
+    anchor += Math.floor((now - anchor) / period) * period;
+    this.lock = {bpm, anchor};
+    return {bpm, anchor};
+  }
+}
+
+// Observe only a playable, CORS-enabled, unencrypted media element. The analyser
+// runs next to the player. Only a tempo and a beat position leave its context.
+function followRhythm(media,base,update){
+ if(!media||media.mediaKeys||media.crossOrigin!=='anonymous'||typeof LiveBeat!=='function')return null;
+ let ctx,an,src,loop,dead=false;
+ const listener={samples:0,loud:0,stop(){
+  dead=true;clearInterval(loop);ctx?.close().catch(()=>{});
+ }};
+ try{
+  ctx=new AudioContext({latencyHint:'interactive'});
+  an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;
+  const bins=new Float32Array(an.frequencyBinCount);
+  const estimate=new LiveBeat(base||0);
+  const index=f=>Math.round(f*an.fftSize/ctx.sampleRate);
+  const bass=index(175),mid=index(2000),top=Math.min(index(10500),bins.length);
+  function energy(start,end){
+   let sum=0;
+   for(let i=start;i<end;i++)sum+=10**(bins[i]/10);
+   return Math.min(1,Math.sqrt(sum));
+  }
+  function attach(){
+   if(dead||ctx.state!=='running'||media.mediaKeys)return;
+   try{
+    src=ctx.createMediaElementSource(media);
+    src.connect(ctx.destination);
+    src.connect(an);
+   }catch{listener.stop();return}
+   let stamp=-1;
+   loop=setInterval(()=>{
+    if(dead||media.paused||media.ended||media.seeking||media.readyState<2||media.currentTime===stamp)return;
+    stamp=media.currentTime;
+    an.getFloatFrequencyData(bins);
+    const l=energy(1,bass),m=energy(bass,mid),h=energy(mid,top);
+    listener.samples++;
+    if(l+m+h>.00001)listener.loud++;
+    const value=estimate.push(stamp,l,m,h);
+    if(value&&Number.isFinite(value.bpm)&&Number.isFinite(value.anchor))update(value);
+   },25);
+  }
+  if(ctx.state==='running')attach();else ctx.resume().then(attach).catch(()=>listener.stop());
+  return listener;
+ }catch{listener.stop();return null}
+}
+
+// The clock, accompaniment and live piano all run on the same Web Audio timeline.
+const Piano = (() => {
+  const SR = 32000, TAU = 2 * Math.PI;
+  const pitch = n => 2 ** (n / 12);
+  const level = n => Math.max(0, Math.min(1, Number(n) || 0));
+  const samples = new Map(), voices = new Set();
+  let ctx, backing, keys, songTimer, musicLevel = .78, fxLevel = .87;
+  const time = () => ctx ? ctx.currentTime : performance.now() / 1000;
+
+  // Each synthesized sample uses a bank of damped, slightly stretched partials.
+  // The two near-unison strings ring longer than the hammer and upper harmonics.
+  function pianoSample(root) {
+    if (samples.has(root)) return samples.get(root);
+    const freq = 440 * pitch(root - 69);
+    const dur = root <= 48 ? 3.45 : root <= 60 ? 2.95 : 2.36;
+    const size = Math.round(SR * dur), out = ctx.createBuffer(2, size, SR);
+    const l = out.getChannelData(0), r = out.getChannelData(1);
+    function partial(f, strength, decay, phase = 0) {
+      if (f > .44 * SR) return;
+      const w = TAU * f / SR, d = Math.exp(-decay / SR);
+      const c = 2*d*Math.cos(w), q = d*d;
+      let prev = strength*Math.sin(phase - w)/d, cur = strength*Math.sin(phase);
+      const n = Math.min(size, Math.ceil(9 * SR / decay));
+      for (let i = 0; i < n; ++i) {
+        l[i] += cur;
+        const next = c*cur - q*prev;
+        prev = cur; cur = next;
+      }
+    }
+    const weights = [.48, .262, .129, .086, .055, .033, .014, .002, .012, .015, .01, .006];
+    const stretch = .00018 * pitch((root - 60) * .64);
+    const damp = 1.65 * pitch((root - 60) * .34);
+    for (let i = 0; i < weights.length; i++) {
+      const k = i + 1, f = freq*k*Math.sqrt(1 + stretch*(k*k-1));
+      const amp = weights[i] * (k === 2 && root === 48 ? 1.35 : 1);
+      const decay = damp + .35*i + .135*i*i;
+      const phase = (i % 3 - 1) * .26;
+      partial(f, amp * (i < 4 ? .68 : 1), decay, phase);
+      if (i < 4) partial(f * 1.00124, amp * .32, decay * .81, phase);
+      if (i < 6) partial(f * .99903, amp * .3, decay + 8.4, phase);
+    }
+    partial(182, .04, 34);
+    partial(341, .025, 44);
+    // A short felt attack and decorrelated early reflections for a small room.
+    let noise = 223;
+    for (let i = 0; i < size; i++) {
+      if (i < 1260) {
+        noise = (Math.imul(1664525, noise)+1013904223) >>> 0;
+        l[i] += .028*(noise / 2147483648 - 1)*Math.exp(-i/193);
+      }
+      const v = l[i] * .86 * Math.min(1, i/85);
+      const fade = Math.min(1,(size-i-1)/2900);
+      l[i] = fade*(v + .108*(r[i-719] || 0) + .067*(l[i-1877] || 0));
+      r[i] = fade*(v + .095*(l[i-983] || 0) + .071*(r[i-2269] || 0));
+    }
+    samples.set(root, out);
+    return out;
+  }
+  function clickSample() {
+    if (samples.has('felt')) return samples.get('felt');
+    const out = ctx.createBuffer(1, Math.round(.12 * SR), SR);
+    const data = out.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const t = i / SR;
+      data[i] = Math.min(1, i/34) * Math.exp(-54*t) *
+        (.64*Math.sin(TAU*(513*t-467*t*t)) + .24*Math.sin(TAU*1217*t));
+    }
+    samples.set('felt',out);
+    return out;
+  }
+  function init() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC({latencyHint:'interactive'});
+    const limit = ctx.createDynamicsCompressor();
+    limit.threshold.value = -6;
+    limit.knee.value = 5;
+    limit.ratio.value = 8;
+    limit.attack.value = .003;
+    limit.release.value = .14;
+    limit.connect(ctx.destination);
+    backing = ctx.createGain(); keys = ctx.createGain();
+    backing.gain.value = musicLevel; keys.gain.value = fxLevel;
+    const felt = ctx.createBiquadFilter();
+    felt.type = 'lowpass'; felt.frequency.value = 1950; felt.Q.value = .1;
+    backing.connect(felt); felt.connect(limit);
+    keys.connect(limit);
+    // Warm one register per task. Hitting a key before warmup still works.
+    const instance = ctx, roots = [60,48,72];
+    function warm() {
+      if (instance !== ctx || ctx.state === 'closed') return;
+      pianoSample(roots.shift());
+      if (roots.length) setTimeout(warm, 20);
+    }
+    setTimeout(warm, 0);
+  }
+  async function unlock() {
+    try {
+      if (!ctx || ctx.state === 'closed') init();
+      if (ctx.state !== 'running') {
+        const ready = ctx.resume();
+        const pulse = ctx.createBufferSource();
+        pulse.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+        pulse.connect(ctx.destination);
+        pulse.start();
+        await ready;
+      }
+      return ctx.state === 'running';
+    } catch { return false; }
+  }
+  function set(music,fx) {
+    musicLevel = level(music); fxLevel = level(fx);
+    if (!ctx) return;
+    backing.gain.setTargetAtTime(musicLevel, time(), .012);
+    keys.gain.setTargetAtTime(fxLevel, time(), .012);
+  }
+  // Start partway into the original envelope if continuing after pause.
+  function voice(bus, midi, when, velocity, held, pan = 0, felt = false, earliest = when) {
+    const root = (felt || (midi > 54 && midi < 67)) ? 60 : midi <= 54 ? 48 : 72;
+    const buffer = felt ? clickSample() : pianoSample(root);
+    const speed = pitch(midi - root), duration = buffer.duration / speed;
+    const end = when + Math.min(duration, held + Math.min(.3, held * .65));
+    const at = Math.max(time(), when, earliest);
+    const seek = bus === backing ? (at - when)*speed : 0;
+    if (at + .006 >= end || seek >= buffer.duration) return;
+    const src = ctx.createBufferSource(), env = ctx.createGain();
+    src.buffer = buffer; src.playbackRate.value = speed;
+    const release = Math.min(end - when, Math.max(.02, end - when - held));
+    const vol = velocity * Math.min(1, (end-at)/release);
+    const attackEnd = at + .004;
+    env.gain.setValueAtTime(0, at);
+    env.gain.linearRampToValueAtTime(vol, attackEnd);
+    env.gain.setValueAtTime(vol, Math.max(attackEnd, end-release));
+    env.gain.linearRampToValueAtTime(0, end);
+    src.connect(env);
+    let panner;
+    if (pan && ctx.createStereoPanner) {
+      panner = ctx.createStereoPanner();
+      panner.pan.value = pan;
+      env.connect(panner); panner.connect(bus);
+    } else env.connect(bus);
+    const v = {src,env,bus};
+    voices.add(v);
+    src.onended = () => {
+      voices.delete(v);
+      src.disconnect(); env.disconnect(); panner?.disconnect();
+    };
+    src.start(at, seek);
+    src.stop(end);
+  }
+  function silence(onlyBacking) {
+    clearInterval(songTimer);
+    const t = time();
+    for (const v of voices) {
+      if (onlyBacking && v.bus !== backing) continue;
+      const gain = v.env.gain, value = gain.value;
+      gain.cancelScheduledValues(t);
+      gain.setValueAtTime(value,t);
+      gain.linearRampToValueAtTime(0,t+.013);
+      try { v.src.stop(t+.015); } catch {}
+      voices.delete(v);
+    }
+  }
+  function stop() { silence(false); }
+
+  function start(song, at = time(), offset = 0) {
+    silence(true);
+    if (!ctx || !song?.chords?.length || !song.notes?.length) return;
+    const unit = 60/song.bpm, meter = song.meter || 4, pickup = meter === 3 ? 1 : 0;
+    const length = song.notes.reduce((total,n) => total+n[1],0);
+    const zero = at - Math.max(0,offset), events = [];
+    // The score provides chord changes only. The player performs every melody note.
+    function add(beat, pitch, weight, beats, pan, felt = false) {
+      if (beat >= length) return;
+      const held = unit*Math.min(beats,length-beat);
+      const when = zero+beat*unit;
+      if (when+held+.3 <= at) return;
+      events.push({when,pitch,weight,held,pan,felt});
+    }
+    song.chords.forEach(([first, [root,third,fifth]],i) => {
+      const until = song.chords[i+1]?.[0] ?? length;
+      for (let j=first; j<until; j++) {
+        const count = (j-pickup+meter) % meter, span = until-j;
+        const accent = j === first || count === 0;
+        if (accent || (meter === 4 && count === 2)) {
+          const bass = accent ? root : fifth-12;
+          add(j,bass,accent ? .33 : .245,Math.min(span,1.53),-.105);
+          if (count === 0 || span <= 1) add(j+.038,fifth,.122,Math.min(span,.94),.2);
+        } else {
+          add(j,third,.155,Math.min(span,.91),-.24);
+          add(j+.043,fifth,.138,Math.min(span,.98),.19);
+        }
+        if (j < length-1 && song.id !== 'elise') {
+          add(j, count ? 62 : 56, count ? .042 : .066, .14, .04, true);
+          if (meter === 4 && count % 2 === 0 && span >= 1)
+            add(j+.5,third,.084,.43,-.19);
+        }
+      }
+    });
+    events.sort((a,b) => a.when-b.when);
+    let next = 0;
+    function queue() {
+      const horizon = time()+.36;
+      while (next < events.length && events[next].when <= horizon) {
+        const e = events[next++];
+        voice(backing,e.pitch,e.when,e.weight,e.held,e.pan,e.felt,at);
+      }
+      if (next === events.length) clearInterval(songTimer);
+    }
+    songTimer = setInterval(queue, 65);
+    queue();
+  }
+  function hit(midi, side, online = false) {
+    if (!ctx || !fxLevel) return;
+    const key = Number.isFinite(midi) && midi > 0 ? Math.max(21,Math.min(108,midi)) : (side ? 79 : 72);
+    const pan = side ? .23 : -.23;
+    voice(keys,key,time(),online ? .21 : .65,online ? .22 : 1.18,pan);
+  }
+  function cue(kind) {
+    if (!ctx || !fxLevel) return;
+    const t = time();
+    switch (kind) {
+      case 'tap': voice(keys,69,t,.145,.09,0,true); break;
+      case 'ready': voice(keys,61,t,.225,.115,0,true); break;
+      case 'go': voice(keys,73,t,.23,.105,0,true); break;
+      case 'miss': voice(keys,40,t,.125,.13,0,true); break;
+      case 'clear':
+      case 'unlock': {
+        const reward = kind === 'unlock';
+        const notes = reward ? [72,76,79,86,88] : [60,67,72,76];
+        notes.forEach((n,i) => voice(keys,n,t+(reward ? .082 : .112)*i,
+          reward ? .325 : .28,.87, (i/(notes.length-1)-.5)*.5));
+        break;
+      }
+    }
+  }
+  return {unlock, time, set, start, hit, cue, stop};
+})();
+
+const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q));
+function clamp(n,l=0,r=1){return Math.max(l,Math.min(n,r))}
+const pretty=s=>Math.floor(s/60)+':'+('0'+Math.floor(s%60)).slice(-2);
+const touch=()=>matchMedia('(pointer:coarse)').matches;
+const paths={
+ brush:'<path d="m9 13 9-10q4-2 3 3l-9 10Z" fill="#abf8ff"/><path d="M3 21q2-2.5 2-5t4-3l3 3q0 5-9 5Z" fill="#efb9ff"/>',
+ play:'<path d="M7 4q0-2 2-1l13 8q1.4 1 0 2L9 21q-2 1-2-1Z" fill="currentColor" stroke="none"/>',
+ pause:'<path d="M8.5 5v14m7-14v14" stroke-width="4.5"/>',
+ star:'<path d="m12 2 3 6.5 7 1-5.2 5 1.2 7-6-3.5-6.3 3.4L7 14.5l-5-5 7-1Z" fill="currentColor" stroke-width="1.2"/>',
+ cup:'<path d="M6 4h12q0 12-6 12T6 4Z" fill="currentColor"/><path d="M6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 4v4m-5 1h10"/><path d="M9 7l.5 3" stroke="#fffde7" stroke-width="1.5"/>',
+ music:'<path d="M9 17V5l12-3v12M9 10l12-3" stroke-width="2.4"/><ellipse cx="5.5" cy="18" rx="3.6" ry="2.9" fill="currentColor"/><ellipse cx="17.5" cy="15" rx="3.6" ry="2.9" fill="currentColor"/>',
+ search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/>',
+ full:'<path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/>',
+ speaker:'<path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q6 7 0 14"/>',
+ muted:'<path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="m17 10 5 5m-5 0 5-5"/>',
+ x:'<path d="m6 6 12 12M6 18 18 6"/>',back:'<path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/>',
+ check:'<path d="m4 12 5 5L21 6" stroke-width="3"/>',home:'<path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/>',
+ gift:'<path d="M4 10v11h16V10M2 7h20v4H2zM12 8v13M12 7C11-2 1 2 6 6q1 1 6 1C13-2 23 2 18 6q-1 1-6 1Z"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+ arrow:'<path d="M3 12h18m-10 8-8-8 8-8" stroke-width="3.8"/>',
+ keys:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M9 6v12m6-12v12M9 6v7m6-7v7" />',
+ spark:'<path d="M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0" fill="currentColor" stroke="none"/>'
+};
+function ico(name){return '<svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>'}
+const skins=[
+ ['星辉方块',0,'M21 17H79Q91 17 91 29V72Q91 84 79 84H21Q9 84 9 72V29Q9 17 21 17Z'],
+ ['奶糖猫咪',1,'M12 47Q8 20 14 12Q18 8 39 24Q50 21 61 24Q82 8 86 12Q92 20 88 47C108 107 -8 107 12 47Z'],
+ ['许愿星',2,'M45 10Q50 0 55 10L68 33 91 37Q101 39 94 46L77 63 80 87Q81 95 73 91L50 80 27 91Q19 95 20 87L23 63 6 46Q-1 39 9 37L32 33Z'],
+ ['蜜桃爱心',3,'M50 92C-29 45 16 -10 50 27C84 -10 129 45 50 92Z'],
+ ['月光兔',4,'M23 42C1 -4 34 -13 42 33Q50 31 58 33C66 -13 99 -4 77 42C128 108 -28 108 23 42Z'],
+ ['琉璃宝石',5,'M7 39 26 16H74L93 39Q95 42 91 46L54 89Q50 93 46 89L9 46Q5 42 7 39Z'],
+ ['棉花幽灵',7,'M13 82V46C13 -4 87 -4 87 46V82Q87 94 77 87L65 79 54 89Q50 93 46 89L35 79 23 87Q13 94 13 82Z'],
+ ['云朵布丁',9,'M27 81Q7 81 10 72L24 25Q27 15 50 15T76 25L90 72Q93 81 73 81Z'],
+ ['星河皇冠',12,'M15 79 5 28Q5 22 10 26L31 42 46 13Q50 6 54 13L69 42 90 26Q95 22 95 28L85 79Q84 86 77 86H23Q16 86 15 79Z'],
+ ['蝴蝶结',15,'M50 40Q3 -5 7 38L9 63Q10 98 50 65Q90 98 91 63L93 38Q97 -5 50 40Z'],
+ ['团子熊',20,'M18 44C-6 16 25 0 37 24Q50 20 63 24C75 0 106 16 82 44C117 107 -17 107 18 44Z'],
+ ['极光星芒',25,'M50 3 61 30 84 16 70 39 97 50 70 61 84 84 61 70 50 97 39 70 16 84 30 61 3 50 30 39 16 16 39 30Z']
+];
+const palettes=[
+ ['薄荷莓果',0,['#48edff','#2275ed'],['#ff86d9','#b33dea']],
+ ['海盐芒果',4,['#5cffc4','#028fb9'],['#ffdc70','#ff7726']],
+ ['蓝莓汽水',10,['#acafff','#604cf5'],['#ff9e8d','#fb3585']],
+ ['日落珊瑚',22,['#ffe588','#f18422'],['#ff6fa4','#db2e52']],
+ ['萤火森林',40,['#beff72','#1ab974'],['#80e4ff','#4477fe']]
+];
+let stampId=0;
+function tileArt(n,side,p=0){
+ if(n<0){
+  const image=drawings[-1-n];
+  if(image)return '<img class="tileart hand" alt="自创图案" src="'+image+'" draggable="false">';
+  n=0;
+ }
+ const [bright,base]=palettes[p][side+2],id='a'+(++stampId),path=skins[n][2];
+ const face=[1,2,4,6,7,10].includes(n);
+ let graphic='';
+ if(face){
+  const y=[4,7].includes(n)?58:53;
+  graphic='<g transform="translate(0 '+y+')"><g fill="#312450"><ellipse cx="32" cy="0" rx="4" ry="5.8"/><ellipse cx="68" cy="0" rx="4" ry="5.8"/></g><path d="M43 5q3 7 7 1 4 6 7-1" stroke="#372553" stroke-width="3.3" stroke-linecap="round" fill="none"/><g fill="#ff85a9"><ellipse cx="24" cy="7" rx="6" ry="3.3"/><ellipse cx="76" cy="7" rx="6" ry="3.3"/></g><g fill="#fff"><circle cx="31" cy="-2" r="1.6"/><circle cx="67" cy="-2" r="1.6"/></g></g>';
+ }
+ graphic+=[
+  '<g fill="#fff"><ellipse cx="41" cy="61" rx="11.5" ry="8.4" transform="rotate(-20 41 61)"/><path d="M47 61V29Q70 32 66 50Q62 42 54 42V59Z"/></g>',
+  '<path d="m18 23 12 8-11 6zm64 0-12 8 11 6z" fill="#ff9dbf"/>',
+  '',
+  '<path d="M18 41Q20 25 33 28" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>',
+  '<path d="m25 13 8 18m42-18-8 18" stroke-width="7" stroke-linecap="round" stroke="#ff94b5"/>',
+  '<path d="M9 41h83L50 89 31 41 47 17h6l16 24-19 48M26 17l5 24M74 17l-5 24" fill="#fff2" stroke="#fff9" stroke-width="3" stroke-linejoin="round"/>',
+  '', '<path d="M24 25q14 9 52 0l4 14q-11 8-17-2-12 15-25 0-7 7-18 1Z" fill="#9b522f"/><ellipse cx="50" cy="24" rx="26" ry="9" fill="#eb9444"/>',
+  '<path d="M19 75h62 M50 37l9 13-9 13-9-13z" stroke="white" stroke-width="4" fill="#ffeb7a"/>',
+  '<path d="m22 43 23 9-22 10m55-19-23 9 22 10" fill="#fff6"/><circle cx="50" cy="52" r="15" stroke="white" stroke-width="3" fill="#ffdd84"/>',
+  '<circle cx="22" cy="27" r="8" fill="#ffb197"/><circle cx="78" cy="27" r="8" fill="#ffb197"/>',
+  '<path d="m50 21 6 23 23 6-23 6-6 23-6-23-23-6 23-6Z" fill="#fff9c9"/>'
+ ][n];
+ return '<svg viewBox="-3 -3 106 112" class="tileart" aria-hidden="true"><defs><linearGradient id="'+id+'" x1=".3" x2=".65" y2="1"><stop stop-color="#fff"/><stop offset=".18" stop-color="'+bright+'"/><stop offset="1" stop-color="'+base+'"/></linearGradient></defs><g stroke-linejoin="round"><path d="'+path+'" fill="'+base+'" transform="translate(0 6)" stroke="'+base+'" stroke-width="5"/><path d="'+path+'" fill="url(#'+id+')" stroke="#fff" stroke-width="3.6"/><path d="'+path+'" transform="translate(5 5)scale(.9)" stroke="#ffffff8c" stroke-width="1.9" fill="'+(face?'#ffffff66':'#fff1')+'"/>'+graphic+'</g></svg>';
+}
+function album(s,i=0){
+ const colors=[['#93eaf9','#3979c8'],['#ffd4aa','#f5757d'],['#ebacff','#764ad2'],['#99ffd9','#259caa'],['#ffe096','#cf5ca5'],['#bcc4ff','#7655de']];
+ const c=colors[[...s.id].reduce((a,b)=>a+b.charCodeAt(0),0)%colors.length];
+ return '<span class="sleeve" style="--album:'+c[0]+';--edge:'+c[1]+'">'+ico(s.notes?'keys':i%3===1?'star':'music')+'</span>';
+}
+
+const field=$('field'),sky=$('sky'),road=$('road'),effects=$('effects');
+let W,H,unit,dpr,topY,strikeY,hitX,mouth,tileSize,padH,skySeed=0;
+const pads=[$('pad0'),$('pad1')],notes=$('tiles');
+const scatter=[],lights=[],flash=[0,0],demo=[];
+function rnd(){
+ skySeed=(1664525*skySeed+1013904223)>>>0;
+ return skySeed/4294967296;
+}
+function grad(c,x,y,u,v,colors){
+ const g=c.createLinearGradient(x,y,u,v);
+ colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));return g;
+}
+function glow(c,x,y,r,color,scale=1){
+ c.save();c.translate(x,y);c.scale(1,scale);
+ const g=c.createRadialGradient(0,0,0,0,0,r);
+ g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');
+ c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);c.restore();
+}
+function polygon(c,points,fill,line,w=1){
+ c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(line){c.lineWidth=w;c.strokeStyle=line;c.stroke()}
+}
+function dot(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,6.284);c.fillStyle=fill;c.fill()}
+function sparkle(c,x,y,r,color){
+ c.fillStyle=color;c.beginPath();c.moveTo(x,y-r);
+ for(const [i,j] of [[1,0],[0,1],[-1,0],[0,-1]])c.quadraticCurveTo(x,y,x+i*r*.88,y+j*r);
+ c.fill();
+}
+function drawSky(){
+ const c=sky.getContext('2d'),L=Math.min(H,W),base=H*.567;
+ skySeed=8118;lights.length=0;
+ c.fillStyle=grad(c,0,0,0,base*1.2,['#080c30','#181955','#403196','#7851be','#df8bdf','#fdc3aa','#7563c0']);c.fillRect(0,0,W,H);
+ glow(c,W*.1,H*.28,W*.43,'#1273ec70',H/W*.68);
+ glow(c,W*.85,H*.32,W*.5,'#b447ff60',H/W*.7);
+ glow(c,W*.49,base,W*.45,'#ffdcc4c0',.2);
+ c.save();c.globalCompositeOperation='screen';
+ for(let i=0;i<560;i++){
+  const x=rnd()*W,y=(.52-.48*x/W+(rnd()+rnd()+rnd()-1.5)*.19)*H;
+  glow(c,x,y,L*(.012+.12*rnd()),i%3?'#897cff0c':'#ea9bff11',.54);
+ }
+ for(let i=0;i<1450;i++){
+  const x=rnd()*W,y=rnd()*H*.56,r=Math.pow(rnd(),4)*1.25+.14;
+  c.globalAlpha=.23+.74*rnd();dot(c,x,y,r,['#fff','#ffc5ed','#aadfff'][i%3]);
+  if(i%30===0)lights.push([x,y,L*(.003+.007*rnd()),rnd()*8]);
+ }
+ c.globalAlpha=1;
+ for(const [u,v,d] of [[.08,.32, .11],[.31,.14,.12],[.82,.16,.18],[.71,.375,.13],[.085,.55,.1],[.92,.38,.08]]){
+  const x=W*u,y=H*v,l=L*d;
+  const line=grad(c,x,y,x+l,y-l*.48,['#fff','#98d5ff44','#f9e1ff00']);
+  polygon(c,[[x,y],[x+l,y-l*.48],[x+4,y+1]],line);sparkle(c,x,y,L*.006,'#fffcf7');glow(c,x,y,L*.025,'#f7c1ff75');
+ }
+ c.restore();
+ const mx=W*.178,my=H*.232,mr=L*.059;
+ glow(c,mx,my,mr*3.6,'#8bebff6e');glow(c,mx,my,mr*1.84,'#fff6bf73');
+ c.save();c.translate(mx,my);c.rotate(-.59);c.beginPath();
+ c.arc(0,0,mr,-.99,Math.PI+.99);c.arc(0,-mr*.61,mr*.594,Math.PI+.4,-.4,true);
+ c.closePath();c.fillStyle='#fff6d6';c.shadowBlur=21;c.shadowColor='#d1faff';c.fill();c.restore();
+ sparkle(c,mx+mr*.6,my-mr*.52,mr*.33,'#fff6bd');
+ // Wisps of luminous clouds in front of the distant peaks.
+ for(let i=0;i<15;i++){
+  const x=rnd()*W,y=(.35+rnd()*.19)*H;
+  for(let j=0;j<15;j++){
+   const w=L*(.016+rnd()*.125),dx=(rnd()-.5)*L*.24;
+   glow(c,x+dx,y+(rnd()-.5)*17,w,'#ffe7ed38',.075+rnd()*.06);
+  }
+ }
+ for(let k=0;k<4;k++){
+  const a=[[0,base+12]];
+  for(let j=0;j<=200;j++){
+   const t=j/200,edge=Math.pow(Math.abs(t*2-1),.92);
+   const v=(Math.sin(j*.079+k*6)+Math.sin(j*.15+k*3.6)*.44+Math.sin(j*.49+k)*.18+Math.sin(j*1.3)*.06)*(.022+edge*.034);
+   a.push([W*t,base+H*(k*.035-.051+v-edge*.102)]);
+  }
+  a.push([W,base+H*.2],[0,base+H*.2]);polygon(c,a,['#9359ae8f','#6842a9','#432c85','#2b236a'][k]);
+ }
+ c.fillStyle=grad(c,0,base,0,H,['#e1a3ed','#845dc5','#453990','#241c5b','#151036','#0b0926']);c.fillRect(0,base,W,H);
+ glow(c,W*.52,base,L*.49,'#fffbde95',.17);
+ for(let i=0;i<1100;i++){
+  const y=rnd()**2*.37;const w=(.006+y*.1)*W*rnd(),x=rnd()*W;
+  c.fillStyle=Math.abs(x/W-.5)<rnd()*.24?'#ffe7ff59':'#b1beff29';
+  c.fillRect(x,base+y*H,w,.4+rnd()*1.2);
+ }
+ // Twin shores with distant observatories and pine silhouettes.
+ for(let side=0;side<2;side++){
+  c.save();if(side){c.translate(W,0);c.scale(-1,1)}
+  for(let level=0;level<3;level++){
+   const n=level===0?.34:level===1?.225:.135;
+   const color=['#392777','#211953','#0f1139'][level];
+   const ridge=x=>H*(.53+.098*level+Math.cos(x*.037+side*3)*.009+Math.max(0,x/(W*n)-.72)**1.2*.19)-(1-x/(W*n))**2*L*.185;
+   const poly=[];
+   for(let i=0;i<120;i++){const x=i/120*W*n;poly.push([x,ridge(x)])}
+   for(let i=120;i>=0;i--){
+    const v=i/120;
+    poly.push([W*n*v,H*(.585+.098*level+.004*Math.sin(v*18)+.017*(1-v)+.0015*rnd())]);
+   }
+   polygon(c,poly,color);
+   for(let i=0;i<58;i++){
+    const x=W*n*rnd(),y=ridge(x),h=L*(.014+rnd()*.095)*(1-x/(W*n))*(level+.65);
+    for(let j=0;j<4;j++){const r=h*(.072+j*.033);polygon(c,[[x-r,y-h*(.66-.25*j)],[x,y-h*(1.15-.2*j)],[x+r,y-h*(.66-.25*j)]],color)}
+   }
+   if(level===0){
+    const xx=W*(side?.164:.129);
+    for(let j=0;j<13;j++){
+     const x=xx+(rnd()-.5)*L*.147,ww=L*(.008+rnd()*.018),y=ridge(x),h=(.025+rnd()*.065)*L+(j===7?L*.052:0);
+     c.fillStyle=color;c.fillRect(x-ww*.5,y-h,ww,h+4);
+     polygon(c,[[x-ww*.7,y-h],[x,y-h-ww*1.8],[x+ww*.7,y-h]],color);
+     for(let k=0;k<h/(ww*.65);k++){if(rnd()<.63){c.fillStyle='#ffdbad';c.fillRect(x-ww*.1,y-h+ww*.2+k*ww*.62,ww*.16,ww*.25)}}
+    }
+   }
+  }
+  c.restore();
+ }
+ c.fillStyle=grad(c,0,.55*H,0,H,['#0d0b3200','#14123e55','#070921']);c.fillRect(0,.55*H,W,H*.45);
+}
+function col(side){return palettes[prefs.palette][side+2]}
+function layout(){
+ W=field.clientWidth;H=field.clientHeight;unit=Math.min(W,H);
+ if(!W||!H)return;
+ dpr=Math.min(2,window.devicePixelRatio||1);
+ for(const el of [sky,road,effects]){
+  el.width=Math.round(W*dpr);el.height=Math.round(H*dpr);el.getContext('2d').scale(dpr,dpr);
+ }
+ drawSky();rebuildRoad();
+}
+function geometry(){
+ const vertical=W/H<.94;
+ topY=H*(phase==='home'?(vertical?.57:.51):.18);
+ strikeY=H*(vertical?.84:.811);
+ hitX=W*(vertical?.243:.255);
+ mouth=Math.min(W*.33,H*.44);
+ tileSize=Math.min(mouth*.53,H*.177);
+ padH=Math.max(50,Math.min(H*.127,mouth*.53));
+}
+function pos(side,t){
+ const d=clamp(t,0,1.65);
+ return [W/2+(side?1:-1)*(W*.054+(W*.5-hitX-W*.054)*d),topY+(strikeY-topY)*d,mouth*(.205+.795*d)];
+}
+function rebuildRoad(){
+ if(!W)return;geometry();
+ const c=road.getContext('2d');c.clearRect(0,0,W,H);
+ for(let s=0;s<2;s++){
+  const [tint,deep]=col(s),z=pos(s,1);
+  const p=pads[s];p.style.cssText='left:'+z[0]+'px;top:'+strikeY+'px;width:'+mouth+'px;height:'+padH+'px;--tint:'+tint+';--deep:'+deep;
+  p.innerHTML='<div class="slot">'+ico('arrow')+'</div>';
+  const edge=(k,t)=>{const posT=pos(s,t);return [posT[0]+posT[2]*k,posT[1]]};
+  const bg=grad(c,0,topY,0,H,['#24164434','#24195dba','#10153ce6','#121339fc']);
+  polygon(c,[edge(-.5,0),edge(.5,0),edge(.5,1.6),edge(-.5,1.6)],bg);
+  for(const sign of [-1,1]){
+   const q=sign*.5;
+   polygon(c,[edge(q,0),edge(q,1.6),edge(.35*sign,1.6),edge(.35*sign,0)],grad(c,0,topY,0,H,[tint+'00',tint+'12',tint+'35',tint+'05']));
+   c.save();c.shadowBlur=16;c.shadowColor=tint;
+   const stroke=grad(c,0,topY,0,H,[tint+'28',tint+'bc',tint,tint+'25']);
+   polygon(c,[edge(q,0),edge(q,1.6)],null,stroke,Math.max(2,unit*.004));
+   polygon(c,[edge(.477*sign,0),edge(.477*sign,1.6)],null,tint+'9c',1);
+   c.restore();
+  }
+  for(let j=0;j<4;j++){const f=.1+j*.17;polygon(c,[edge(-.466,f),edge(.466,f)],null,tint+'32',.8)}
+  glow(c,z[0],strikeY,mouth*.95,deep+'62',.47);
+  for(let j=0;j<7;j++){
+   const fx=j/7-.5;
+   polygon(c,[edge(fx+.006,1.08),edge(fx+.136,1.08),edge(fx+.136,1.6),edge(fx+.006,1.6)],grad(c,0,strikeY,0,H,[tint+'54',tint+'03']));
+  }
+  for(const j of [1,2,4,5,6]){
+   const f=j/7-.5;polygon(c,[edge(f-.035,1.07),edge(f+.035,1.07),edge(f+.035,1.18),edge(f-.035,1.18)],'#151337c2');
+  }
+ }
+ glow(c,W*.5,topY,W*.18,'#f8fbffbc',.11);
+ if(phase==='home')showDemo();
+ else if(phase==='paused'&&run)for(const it of run.active)moveTile(it.el,it.side,1+(run.at-it.at)/it.flight);
+}
+function tile(side){
+ const el=document.createElement('div'),[c,d]=col(side);
+ el.className='note';el.style.cssText='--tint:'+c+';--deep:'+d+';width:100px;height:100px';
+ el.innerHTML=tileArt(prefs.skin,side,prefs.palette);
+ notes.append(el);return el;
+}
+function moveTile(el,side,progress,isDemo=false){
+ const q=clamp(progress,0,1.23),d=q*(.53+.47*q);
+ const [x,y]=pos(side,d);
+ const scale=tileSize*(.28+.72*d)/100*(isDemo?.8:1);
+ el.style.transform='translate3d('+(x-50)+'px,'+(y-50)+'px,0) scale('+scale+')';
+ el.style.opacity=clamp(q*7)*clamp((1.23-q)*6);
+}
+function showDemo(){
+ notes.replaceChildren();demo.length=0;
+ for(let s=0;s<2;s++)for(let i=0;i<2;i++)demo.push({side:s,el:tile(s),q:[[.74,.36],[.57,.21]][s][i]});
+}
+function explode(side,big=true){
+ const [x,y]=pos(side,1),[c]=col(side);
+ flash[side]=performance.now();
+ pads[side].classList.remove('lit');void pads[side].offsetWidth;pads[side].classList.add('lit');
+ for(let i=0;i<(big?26:10);i++){
+  const a=Math.random()*6.28,v=unit*(.065+Math.random()*.285);
+  scatter.push({x,y,xv:Math.cos(a)*v,yv:Math.sin(a)*v-unit*.13,color:i%3?c:'#fff6bd',r:unit*(.003+Math.random()*.009),born:performance.now(),life:300+Math.random()*340});
+ }
+}
+function paintFX(t){
+ const c=effects.getContext('2d');c.clearRect(0,0,W,H);
+ for(const [x,y,r,k] of lights){
+  c.globalAlpha=.56+.4*Math.sin(t*.0024+k);sparkle(c,x,y,r,'#ffffff');
+ }
+ c.globalAlpha=1;
+ for(let s=0;s<2;s++){
+  const a=(t-flash[s])/370;
+  if(a>=0&&a<1&&flash[s]){
+   const [x,y]=pos(s,1);c.globalAlpha=(1-a)**2;
+   glow(c,x,y,mouth*.7,'#ffffffdd',.6);c.globalAlpha=1;
+  }
+ }
+ for(let i=scatter.length-1;i>=0;i--){
+  const v=scatter[i],sec=(t-v.born)/1000,k=sec*1000/v.life;
+  if(k>=1){scatter.splice(i,1);continue}
+  c.globalAlpha=1-k;const x=v.x+v.xv*sec,y=v.y+v.yv*sec+unit*.24*sec*sec;
+  if(i%3===0)sparkle(c,x,y,v.r*1.7,v.color);else dot(c,x,y,v.r*.58,v.color);
+ }
+ c.globalAlpha=1;
+ if(phase==='home'){
+  demo.forEach(n=>moveTile(n.el,n.side,n.q+Math.sin(t*.0019+n.q*5)*.021,true));
+ }
+}
+
+// The Mac edition opens the platform's own search and current video in dedicated web views.
+// Song metadata is the only content bundled here. Playback comes from the original service.
+const macGame=!!window.webkit?.messageHandlers?.stars;
+const nativeSend=(op,args={})=>{if(macGame)window.webkit.messageHandlers.stars.postMessage({op,...args})};
+const bpmHints={'晴天':69,'稻香':88,'七里香':80,'告白气球':90,'最伟大的作品':103,'倒影':76,'孤勇者':105,'夜曲':87,'青花瓷':109,'起风了':98,'小幸运':78,'光年之外':88,'泡沫':88,'勇气':80,'江南':95,'童话':68,'简单爱':95,'听妈妈的话':92,'花海':100,'小酒窝':92,'后来':78,'倔强':92,'突然好想你':80,'五月天':86,'演员':68,'爱你':104,'红豆':83,'晴天周杰伦':69,'这世界那么多人':82,'兰亭序':78,'奇迹再现':118,'爱错':84,'安静':72,'反方向的钟':94};
+const isBV=id=>typeof id==='string'&&/^BV[a-zA-Z0-9]{10}$/.test(id);
+function makeMV(data){
+ const name=String(data.name||'在线 MV').replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&#39;',"'").trim().slice(0,120),composer=String(data.composer||'哔哩哔哩').slice(0,70);
+ const tempo=Object.entries(bpmHints).find(([s])=>name.includes(s))?.[1];
+ return {id:'mv-'+data.bvid,bvid:data.bvid,name,composer,lookup:data.lookup||data.query||'',uploader:String(data.uploader||''),duration:clamp(+data.duration||240,4,1200),bpm:clamp(+data.bpm||tempo||96,50,170),level:2,live:true,known:!!(data.known||tempo),anchor:Number.isFinite(data.anchor)?data.anchor:0};
+}
+const popSongs=featured.filter(x=>isBV(x.bvid)).map(makeMV);
+const recentMV=[];
+function rememberVideos(){
+ try{localStorage.setItem('star-piano-recent-v1',JSON.stringify(recentMV.slice(0,14)))}catch{}
+}
+try{
+ for(const s of JSON.parse(localStorage.getItem('star-piano-recent-v1')||'[]').slice(0,14)){
+  if(isBV(s.bvid))recentMV.push(makeMV(s));
+ }
+}catch{}
+function popCatalog(){
+ const seen=new Set();
+ return [...recentMV.map(r=>popSongs.find(s=>s.id===r.id)||r),...popSongs].filter(s=>!seen.has(s.id)&&seen.add(s.id));
+}
+window.onMVBack=()=>{if(modal==='songs')$('searchText')?.focus()};
+window.onMVSelect=data=>{
+ if(!macGame||modal!=='songs'||!isBV(data?.bvid))return;
+ const s=popCatalog().find(x=>x.bvid===data.bvid)||makeMV(data);
+ pickSong(s);
+};
+async function audiusSearch(q,controller){
+ const params=new URLSearchParams({query:q,limit:'40'});
+ const res=await fetch('https://api.audius.co/v1/tracks/search?'+params,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!res.ok)throw Error('search');
+ const {data}=await res.json();
+ return data.filter(t=>t.is_available&&t.is_streamable&&t.access?.stream&&!t.is_stream_gated&&!t.allowed_api_keys?.length&&!t.is_explicit&&
+   t.duration>=20&&t.duration<=900&&/^[a-zA-Z0-9_-]+$/.test(t.id)&&t.user?.is_verified&&t.title&&t.user.name)
+  .map(t=>({id:'audius-'+t.id,audius:t.id,composer:t.user.name,name:t.title,lookup:t.genre,level:2,live:true,
+    duration:+t.duration,bpm:clamp(+t.bpm||96,50,190),link:/^\/[\w-]+\/[\w%-]+$/.test(t.permalink)?'https://audius.co'+t.permalink:''}))
+  .sort((a,b)=>Number(matchesSong(b,q))-Number(matchesSong(a,q)));
+}
+let stream=null;
+const movieRect=()=>{
+ const {x,y,width:w,height:h}=$('movie').getBoundingClientRect();
+ return {x,y,w,h};
+};
+function sizePlayer(){
+ if(stream?.native)nativeSend('rect',{id:stream.id,rect:movieRect()});
+}
+function liveVolume(){
+ const s=stream;
+ if(!s)return;
+ const volume=prefs.muted?0:prefs.music;
+ if(s.native)nativeSend('volume',{id:s.id,volume});
+ if(s.audio)s.audio.volume=volume;
+}
+function postControl(op){
+ if(stream?.native)nativeSend(op,{id:stream.id});
+}
+function closeStream(){
+ if(!stream)return;
+ const s=stream;
+ postControl('close');stream=null;
+ clearTimeout(s.watch);s.observer?.stop();
+ if(s.audio){s.audio.pause();s.audio.removeAttribute('src');s.audio.load()}
+ $('movie').replaceChildren();$('radio').hidden=true;
+ document.body.classList.remove('live','radio');$('countdown').classList.remove('loading');
+ layout();
+}
+function formatTempo(){
+ $('bpm').textContent=Math.round(chosen.bpm)+' BPM';
+ $('syncState').textContent=stream?.manual?'手动对拍':stream?.auto?'跟随音乐':!macGame&&chosen.bvid?'预计节拍':'正在听节拍…';
+ $('tap').textContent=touch()?'跟着音乐点 3 次':'跟拍按 3 次 T 校准';
+}
+function waitText(msg){
+ $('countdown').hidden=!msg;$('countdown').classList.toggle('loading',!!msg);$('countdown').textContent=msg||'';
+}
+function loadFailed(s){
+ if(!s||s!==stream||phase==='over')return;
+ const name=chosen.name;
+ goHome();songs(name);
+ statusLine('这首歌暂时播不了，试试其他版本或重新搜索');
+}
+function watchStream(s){
+ clearTimeout(s.watch);
+ if(phase!=='paused')s.watch=setTimeout(()=>loadFailed(s),21000);
+}
+function prepareStream(id){
+ const s=stream={id,native:!!(macGame&&chosen.bvid),ready:false,time:0,stamp:performance.now(),rate:1,waiting:true,taps:[]};
+ document.body.classList.add('live');
+ document.body.classList.toggle('radio',!!chosen.audius);
+ $('radio').hidden=false;
+ $('onlineName').textContent=chosen.name;
+ $('onlineArtist').textContent=chosen.composer;
+ $('service').textContent=chosen.audius?'Audius · OML':'哔哩哔哩 · MV';
+ $('credit').textContent=chosen.audius?'© '+chosen.composer:chosen.uploader?'发布 · '+chosen.uploader:'在线点播';
+ $('credit').removeAttribute('href');
+ if(chosen.link&&!macGame)$('credit').href=chosen.link;
+ $('movie').hidden=!chosen.bvid;$('disc').hidden=!!chosen.bvid;
+ $('webNote').hidden=!chosen.bvid||s.native;
+
+ $('disc').innerHTML=tileArt(prefs.skin,0,prefs.palette);
+ formatTempo();layout();waitText('加载音乐…');watchStream(s);
+ if(s.native){
+  nativeSend('open',{id,bpm:chosen.known?chosen.bpm:0,bvid:chosen.bvid,volume:prefs.muted?0:prefs.music,rect:movieRect()});
+ }else if(chosen.bvid)webMovie(s,0);
+ else{
+  const a=s.audio=new Audio();
+  a.crossOrigin='anonymous';liveVolume();
+  a.src='https://api.audius.co/v1/tracks/'+chosen.audius+'/stream';
+  a.onerror=()=>loadFailed(s);
+  a.onwaiting=()=>{if(s===stream){s.waiting=true;watchStream(s)}};
+  a.onplaying=()=>{if(s===stream){s.waiting=false;clearTimeout(s.watch);if(!s.observer)s.observer=followRhythm(a,chosen.bpm,v=>keepBeat(s,v))}};
+  a.play().catch(()=>{if(stream===s&&phase!=='paused')loadFailed(s)});
+ }
+}
+function webMovie(s,offset){
+ const frame=document.createElement('iframe');
+ frame.title='哔哩哔哩在线视频';frame.allow='autoplay; fullscreen';frame.allowFullscreen=true;
+ const params=new URLSearchParams({bvid:chosen.bvid,p:'1',autoplay:'1',muted:'0',danmaku:'0',t:String(Math.floor(offset))});
+ frame.src='https://player.bilibili.com/player.html?'+params;
+ frame.onload=()=>{
+  if(stream!==s||!frame.isConnected||phase==='paused')return;
+  clearTimeout(s.watch);s.waiting=false;s.stamp=performance.now()+700;s.time=offset;
+ };
+ $('movie').replaceChildren(frame);
+}
+function pauseStream(){
+ const s=stream;if(!s)return;
+ clearTimeout(s.watch);postControl('pause');
+ if(s.audio)s.audio.pause();
+ if(!s.native&&!s.audio)$('movie').replaceChildren();
+}
+function resumeStream(){
+ const s=stream;if(!s)return;
+ s.waiting=true;watchStream(s);
+ if(s.native)postControl('resume');
+ else if(s.audio)s.audio.play().catch(()=>{if(phase!=='paused')loadFailed(s)});
+ else webMovie(s,Math.max(0,run.at));
+}
+window.onMVTime=m=>{
+ const s=stream;if(!s?.native||m.id!==s.id||!run)return;
+ if(m.error){loadFailed(s);return}
+ if(phase==='paused')return;
+ s.stamp=performance.now();s.time=+m.time||0;s.rate=+m.rate||1;
+ s.duration=m.duration;s.ended=m.ended;
+ if(m.beat)keepBeat(s,m.beat);
+ if(m.paused&&!m.ended&&s.ready&&!s.waiting){pause();return}
+ const blocked=(m.paused||m.waiting||!m.duration)&&!m.ended;
+ if(blocked!==s.waiting){
+  if(blocked)watchStream(s);else clearTimeout(s.watch);
+ }
+ s.waiting=blocked;
+};
+function keepBeat(s,v){
+ if(s!==stream||s.manual||!s.ready||phase!=='playing'||!Number.isFinite(v?.bpm)||!Number.isFinite(v.anchor)||v.bpm<50||v.bpm>190)return;
+ if(s.updated&&run.at>=s.updated&&run.at-s.updated<1.1)return;
+ const next=v.bpm,d=60/next,delta=v.anchor-(chosen.anchor||0);
+ const shift=delta-Math.round(delta/d)*d;
+ const wasAuto=s.auto;
+ s.auto=true;
+ if(wasAuto&&Math.abs(next-chosen.bpm)<.5&&Math.abs(shift)<.045)return;
+ s.updated=run.at;
+ setTempo(next,v.anchor,true);
+}
+function streamTime(){
+ const s=stream;
+ if(!s)return null;
+ let t;
+ if(s.audio){
+  t=s.audio.currentTime;s.duration=s.audio.duration;s.ended=s.audio.ended;
+ }else{
+  const elapsed=Math.max(0,performance.now()-s.stamp)*.001;
+  t=s.time+(s.native?Math.min(.18,elapsed):elapsed)*s.rate;
+ }
+ if(s.ended)return chosen.duration+.5;
+ if(t>15&&!s.auto&&!s.manual&&!s.fallback){s.fallback=true;$('syncState').textContent='预计节拍 · 按 T 校准'}
+ if(s.waiting){
+  waitText(s.ready?'缓冲中…':'加载音乐…');return null;
+ }
+ if(!s.ready){
+  if(Number.isFinite(s.duration)&&s.duration>1)chosen.duration=Math.min(1200,s.duration);
+  if(chosen.bvid)rememberVideos();
+  s.ready=true;clearTimeout(s.watch);waitText('');
+  run.items=makeGrid(t);run.at=t;
+ }else if(t<run.at-.35||t>run.at+1.15){
+  // A manual seek starts a fresh segment; skipped notes can never earn a record.
+  notes.replaceChildren();
+  run.items=makeGrid(t);run.active=[];run.spawn=0;run.combo=run.hits=run.miss=run.perfect=run.score=run.best=0;run.segment=true;
+  updatePoints();
+ }else t=Math.max(t,run.at);
+ if(!$('countdown').hidden)waitText('');
+ return t;
+}
+function setTempo(next,anchor=run?.at||0,automatic=false){
+ if(!stream?.ready||phase!=='playing')return;
+ if(!automatic)stream.manual=true;
+ chosen.bpm=clamp(next,50,190);chosen.anchor=anchor;chosen.known=true;
+ run.lead=flightTime(chosen);
+ formatTempo();
+ // Leave every visible tile on its original trajectory; retime only future notes.
+ const past=run.items.slice(0,run.spawn);
+ run.items=past.concat(makeGrid(run.at,anchor,past.at(-1)));
+ if(chosen.bvid)rememberVideos();
+}
+function tapAlong(){
+ if(!stream?.ready||phase!=='playing')return;
+ const taps=stream.taps,t=run.at,last=taps.at(-1);
+ if(last!==undefined&&t-last<.28)return;
+ if(last!==undefined&&t-last>1.15)taps.length=0;
+ taps.push(t);if(taps.length>7)taps.shift();
+ if(taps.length>2)setTempo(60*(taps.length-1)/(t-taps[0]),t);
+ else $('bpm').textContent='再按 '+(3-taps.length)+' 次';
+}
+function stationInit(){
+ $('minus').onclick=()=>setTempo(Math.round(chosen.bpm)-4);
+ $('plus').onclick=()=>setTempo(Math.round(chosen.bpm)+4);
+ $('tap').onclick=tapAlong;
+ $('switchTrack').onclick=()=>{goHome();songs()};
+ new ResizeObserver(sizePlayer).observe($('movie'));
+ addEventListener('resize',sizePlayer);
+}
+
+let prefs={skin:0,palette:0,finished:0,stars:0,hits:0,records:{},song:'star',music:.72,fx:.94,muted:false,newItem:false};
+const SAVE='star-piano-v1';
+try{Object.assign(prefs,JSON.parse(localStorage.getItem(SAVE)||'{}'))}catch{}
+if(!prefs.records||typeof prefs.records!=='object')prefs.records={};
+if(!Number.isInteger(prefs.skin)||prefs.skin< -6||prefs.skin>=0&&(!skins[prefs.skin]||skins[prefs.skin][1]>prefs.finished))prefs.skin=0;
+if(!palettes[prefs.palette]||palettes[prefs.palette][1]>prefs.stars)prefs.palette=0;
+let canSave=true;
+function save(){
+ try{localStorage.setItem(SAVE,JSON.stringify(prefs))}catch{canSave=false}
+}
+for(const s of SONGS)s.duration=s.notes.reduce((x,n)=>x+n[1],0)*60/s.bpm;
+let chosen=[...SONGS,...popCatalog()].find(s=>s.id===prefs.song)||SONGS[0];
+let phase='home',run=null,serial=0,modal='',toastId,feedbackId,held=new Set();
+const playing=()=>phase==='playing'||phase==='counting';
+function toast(text){
+ clearTimeout(toastId);$('toast').textContent=text;$('toast').hidden=false;
+ toastId=setTimeout(()=>$('toast').hidden=true,2200);
+}
+function volumes(){
+ Piano.set(prefs.muted?0:prefs.music,prefs.muted?0:prefs.fx);liveVolume();
+ for(const b of all('.sound')){b.innerHTML=ico(prefs.muted?'muted':'speaker');b.setAttribute('aria-label',prefs.muted?'开启声音':chosen.bvid&&stream&&!macGame?'按键静音':'静音')}
+}
+function mute(){
+ prefs.muted=!prefs.muted;volumes();save();
+ if(!prefs.muted)Piano.unlock().then(()=>Piano.cue('tap'));
+ if(chosen.bvid&&stream&&!macGame)toast('MV 音量请在视频里调节');
+}
+function syncHome(){
+ $('chosenName').textContent=chosen.name;$('chosenArtist').textContent=chosen.composer+' · '+pretty(Math.round(chosen.duration));
+ $('coverHome').innerHTML=album(chosen);
+ $('record').textContent=Math.max(0,...Object.values(prefs.records)).toLocaleString('zh-CN');
+ $('skinPeek').innerHTML=tileArt(prefs.skin,0,prefs.palette);
+ $('newDot').hidden=!prefs.newItem;
+ const next=skins.find(s=>s[1]>prefs.finished);
+ $('giftHint').innerHTML=(next?tileArt(skins.indexOf(next),1,prefs.palette):ico('cup'))+'<span>'+(next?(prefs.finished?'再弹 '+(next[1]-prefs.finished)+' 首':'首曲奖励')+'<b>'+next[0]+'</b>':'外观已集齐<b>'+prefs.stars+' 颗星</b>')+'</span>';
+}
+function setPhase(p){
+ phase=p;field.dataset.phase=p;
+ $('home').hidden=p!=='home';$('hud').hidden=p==='home'||p==='over';
+ $('how').innerHTML=(p==='home'?'方块到达光圈时，':'')+(touch()?'点击对应的演奏区':'按 <kbd>←</kbd> <kbd>→</kbd> 或点击方块');
+}
+function flightTime(song){return clamp(180/song.bpm,1.08,2.5)}
+const motif=[0,1,0,1,1,0,1,0,0,1,1,0,1,0,1,0];
+function makeNote(at,k,midi,flight,side=motif[k%motif.length]){
+ return {at,begin:at-flight,flight,side,k,midi,margin:clamp(flight*.118,.153,.225)};
+}
+function scoreMap(song){
+ const d=60/song.bpm,f=flightTime(song);
+ let when=0,prev,side=0;
+ return song.notes.map(([midi,length],k)=>{
+  if(k)side=midi===prev||length<1||song.notes[k-1][1]<1?1-side:motif[k%motif.length];
+  const it=makeNote(when,k,midi,f,side);
+  when+=d*length;prev=midi;return it;
+ });
+}
+function makeGrid(from,anchor=chosen.anchor||0,prev=null){
+ const d=60/chosen.bpm,f=flightTime(chosen),soonest=Math.max(from+f-.035,prev?.at+.31||0);
+ const first=anchor+Math.ceil((soonest-anchor)/d)*d;
+ const items=[];let k=prev?prev.k+1:0;
+ for(let t=first;t<chosen.duration-.26;t+=d)items.push(makeNote(t,k++,null,f));
+ return items;
+}
+function resetBoard(){
+ closeStream();Piano.stop();held.clear();notes.replaceChildren();scatter.length=0;
+ clearTimeout(feedbackId);$('feedback').textContent='';$('countdown').hidden=true;$('toast').hidden=true;
+ pads.forEach(p=>p.classList.remove('lit','near','wrong'));
+}
+function goHome(){
+ serial++;hide();resetBoard();run=null;
+ setPhase('home');syncHome();rebuildRoad();
+}
+function pickSong(song){
+ chosen=song;
+ if(song.bvid){
+  const i=recentMV.findIndex(r=>r.id===song.id);
+  if(i>=0)recentMV.splice(i,1);
+  recentMV.unshift(chosen);recentMV.length=Math.min(14,recentMV.length);rememberVideos();
+ }
+ prefs.song=song.id;save();syncHome();start();
+}
+async function start(){
+ const id=++serial;hide();resetBoard();run=null;
+ document.activeElement?.blur();setPhase('counting');rebuildRoad();volumes();
+ $('now').textContent=chosen.name;$('left').textContent=pretty(Math.ceil(chosen.duration));
+ $('points').textContent='0';$('fill').style.width='0%';$('combo').hidden=true;
+ const ok=await Piano.unlock();
+ if(serial!==id)return;
+ if(!ok){goHome();toast('请允许播放声音后重试');return}
+ const lead=flightTime(chosen);
+ const pre=Math.max(2.2,lead+.3);
+ run={zero:Piano.time()+pre,at:-pre,pre,lead,items:chosen.live?[]:scoreMap(chosen),spawn:0,active:[],hits:0,miss:0,best:0,combo:0,perfect:0,score:0};
+ if(chosen.live)prepareStream(id);else Piano.start(chosen,run.zero);
+ if(document.hidden)pause();
+}
+function updatePoints(){
+ $('points').textContent=run.score.toLocaleString('zh-CN');
+ $('combo').hidden=run.combo<2;$('chain').textContent=run.combo;
+}
+function judge(label,side,type){
+ const f=$('feedback');f.className='';f.style.left=(side?W-hitX:hitX)+'px';f.style.top=(strikeY-padH*.9)+'px';
+ f.textContent=label;void f.offsetWidth;f.className=type;
+ clearTimeout(feedbackId);feedbackId=setTimeout(()=>f.textContent='',450);
+}
+function inputTime(){
+ if(!stream)return Piano.time()-run.zero;
+ if(stream.audio)return stream.audio.currentTime;
+ return run.at;
+}
+function strike(s){
+ if(modal)return;
+ if(phase==='home'){
+  Piano.unlock().then(()=>Piano.hit(s?76:60,s));
+  explode(s);return;
+ }
+ if(!playing()||!run||stream&&!stream.ready||stream?.waiting)return;
+ const t=inputTime();
+ let best=null,delta=Infinity;
+ for(const it of run.active){
+  const diff=Math.abs(t-it.at);
+  if(it.side===s&&diff<=it.margin&&diff<delta){best=it;delta=diff}
+ }
+ if(!best){
+  const pad=pads[s];pad.classList.remove('wrong');void pad.offsetWidth;pad.classList.add('wrong');
+  if(t<-.3){judge('再等一下',s,'early');return}
+  run.combo=0;updatePoints();judge('没对准',s,'early');return;
+ }
+ best.el.remove();best.el=null;run.active.splice(run.active.indexOf(best),1);
+ const exact=delta<=.084;
+ run.combo++;run.hits++;run.best=Math.max(run.combo,run.best);
+ if(exact)run.perfect++;
+ run.score+=(exact?150:100)+Math.min(50,Math.floor(run.combo/5)*5);
+ pads[s].classList.remove('near','wrong');Piano.hit(best.midi,s,!!stream);explode(s,exact);updatePoints();
+ judge(exact?'完美！':'很棒！',s,exact?'perfect':'good');
+}
+function drawNotes(t){
+ const near=[false,false];
+ while(run.spawn<run.items.length&&run.items[run.spawn].begin<=t){
+  const n=run.items[run.spawn++];n.el=tile(n.side);n.el.dataset.lane=n.side;run.active.push(n);
+ }
+ for(let j=run.active.length-1;j>=0;j--){
+  const n=run.active[j],diff=t-n.at;
+  if(diff>n.margin){
+   n.el.remove();n.el=null;run.active.splice(j,1);
+   run.miss++;run.combo=0;updatePoints();judge('错过了',n.side,'early');continue;
+  }
+  if(Math.abs(diff)<=n.margin)near[n.side]=true;
+  moveTile(n.el,n.side,1+diff/n.flight);
+ }
+ pads.forEach((pad,i)=>pad.classList.toggle('near',near[i]));
+}
+function frame(ms){
+ if(run&&playing()){
+  const t=stream?streamTime():Piano.time()-run.zero;
+  if(t!==null&&playing()&&run){
+   run.at=t;
+   if(t<0){
+    const n=Math.ceil(-3*t/run.pre);
+    if(run.count!==n){run.count=n;waitText('');$('countdown').textContent=n;$('countdown').hidden=false;Piano.cue('ready')}
+   }else if(phase==='counting'){setPhase('playing');$('countdown').hidden=true}
+   drawNotes(t);
+   $('fill').style.width=100*clamp(t/chosen.duration)+'%';$('left').textContent=pretty(Math.ceil(Math.max(0,chosen.duration-t)));
+   if(t>=chosen.duration+.27)finish();
+  }
+ }
+ paintFX(ms);requestAnimationFrame(frame);
+}
+function pause(){
+ if(!playing()||!run)return;
+ held.clear();setPhase('paused');pauseStream();Piano.stop();pauseMenu();
+}
+async function resume(){
+ if(phase!=='paused')return;
+ const id=++serial;
+ if(!await Piano.unlock()||serial!==id)return;
+ hide();run.zero=Piano.time()-run.at;
+ setPhase(run.at<0?'counting':'playing');
+ if(stream)resumeStream();else Piano.start(chosen,run.zero+Math.max(0,run.at),Math.max(0,run.at));
+}
+function finish(){
+ const r=run;
+ setPhase('over');resetBoard();
+ const ratio=r.hits/Math.max(1,r.items.length);
+ const earned=ratio>=.88?3:ratio>=.55?2:r.hits?1:0;
+ const oldStars=prefs.stars;
+ if(!r.segment||earned){
+  prefs.finished++;prefs.hits+=r.hits;prefs.stars+=earned;
+  if(!r.segment)prefs.records[chosen.id]=Math.max(prefs.records[chosen.id]||0,r.score);
+ }
+ const skin=(!r.segment||earned)?skins.findIndex(s=>s[1]===prefs.finished):-1;
+ const paint=palettes.findIndex(p=>p[1]>oldStars&&p[1]<=prefs.stars);
+ if(skin>=0||paint>=0)prefs.newItem=true;
+ save();Piano.cue(skin>=0||paint>=0?'unlock':'clear');
+ resultsMenu(r,ratio,earned,skin,paint);
+}
+function blurGame(){held.clear();if(playing())pause()}
+window.onGameBlur=blurGame;
+addEventListener('blur',()=>{held.clear();if(!macGame&&!(stream&&chosen.bvid))blurGame()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)blurGame()});
+function init(){
+ all('[data-ico]').forEach(el=>el.innerHTML=ico(el.dataset.ico));
+ $('choose').onclick=()=>songs();$('start').onclick=start;
+ $('createArt').onclick=()=>{
+  const i=drawings.indexOf('');
+  if(i<0){wardrobe('drawings');toast('画格已满，选择一幅画继续编辑')}else openDrawing(i);
+ };
+ $('skins').onclick=$('giftHint').onclick=()=>wardrobe();
+ $('pause').onclick=pause;
+ all('.sound').forEach(b=>b.onclick=mute);
+ $('full').onclick=()=>{
+  if(macGame)return nativeSend('fullscreen');
+  const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+  p?.catch(()=>toast('此窗口暂不支持全屏'));
+ };
+ if(!macGame&&!document.fullscreenEnabled)$('full').hidden=true;
+ $('cross').onclick=dismiss;
+ $('veil').onclick=e=>{if(e.target===$('veil'))dismiss()};
+ field.addEventListener('pointerdown',e=>{
+  if(modal||e.button!==0)return;
+  const pad=e.target.closest('.pad');
+  if(pad){e.preventDefault();strike(pad===pads[1]?1:0);return}
+  if(!playing()||e.target.closest('button')||!run)return;
+  const x=e.clientX-field.getBoundingClientRect().left,y=e.clientY-field.getBoundingClientRect().top;
+  const s=x<W/2?0:1;
+  if(Math.abs(y-strikeY)<Math.max(padH*.72,(strikeY-topY)*.21)&&Math.abs(x-(s?W-hitX:hitX))<Math.max(mouth*.57,45)){
+   e.preventDefault();strike(s);
+  }
+ });
+ pads.forEach((btn,i)=>btn.onclick=e=>{if(e.detail===0)strike(i)});
+ addEventListener('keydown',keys);addEventListener('keyup',e=>held.delete(e.code));
+ addEventListener('resize',layout);new ResizeObserver(layout).observe(field);
+ syncHome();setPhase('home');layout();stationInit();volumes();requestAnimationFrame(frame);
+}
+function keys(e){
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.keyCode===229)return;
+ const k=e.code;
+ if(modal){
+  if(k==='Escape'){e.preventDefault();if(!e.repeat)dismiss();return}
+  if(modal==='songs'&&['ArrowUp','ArrowDown'].includes(k)){
+   e.preventDefault();const rows=all('.rowSong'),idx=rows.indexOf(document.activeElement)+(k==='ArrowUp'?-1:1);
+   (idx<0?$('searchText'):rows[idx])?.focus();return;
+  }
+  if(e.repeat)return;
+  if(modal==='pause'&&(k==='KeyP'||k==='Space'&&e.target.tagName!=='BUTTON')){e.preventDefault();resume()}
+  if(modal==='results'&&e.target.tagName!=='BUTTON'&&['Space','Enter','KeyS'].includes(k)){e.preventDefault();if(k==='KeyS'){goHome();songs()}else start()}
+  if(k==='Tab'){
+   const els=all('#dialog button:not([disabled]),#dialog input,#dialog a[href]').filter(n=>n.getClientRects().length>0);
+   if(e.shiftKey&&[els[0],$('dialog')].includes(document.activeElement)){e.preventDefault();els.at(-1).focus()}
+   else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0].focus()}
+  }
+  return;
+ }
+ if(['ArrowLeft','ArrowRight'].includes(k)){
+  e.preventDefault();if(held.has(k)||e.repeat)return;
+  held.add(k);strike(k==='ArrowLeft'?0:1);return;
+ }
+ if(e.repeat)return;
+ if(k==='KeyM')mute();
+ if(k==='KeyF')$('full').click();
+ if(k==='KeyT'&&stream)tapAlong();
+ if(phase==='home'){
+  if(k==='KeyS'){e.preventDefault();songs()}
+  if(k==='KeyB')wardrobe();
+  if(k==='KeyD')$('createArt').click();
+  if(['Space','Enter'].includes(k)&&e.target.tagName!=='BUTTON'){e.preventDefault();start()}
+ }else if(playing()&&['Space','Escape','KeyP'].includes(k)&&!(k==='Space'&&e.target.tagName==='BUTTON')){e.preventDefault();pause()}
+}
+
+// Local drawing workspace. The checkerboard, cursor and lighting are UI only.
+let paintEditor = null;
+function leaveDrawing(){
+ if(paintEditor && modal==='draw')paintEditor.back();
+ else wardrobe('drawings');
+}
+function openDrawing(index=-1){
+ if(index<0){
+  for(let i=0;i<6;i++)if(!drawings[i]){index=i;break}
+ }
+ if(index<0||index>=6){toast('画格已满，请选择一幅画来编辑');return}
+ const colors=[
+  ['雪白','#ffffff'],['柠檬黄','#ffea72'],['蜜橘','#ff9b43'],['珊瑚红','#fb4f5d'],
+  ['桃粉','#ff89cf'],['梅紫','#bf58ed'],['星紫','#7751ee'],['墨黑','#211d3b'],
+  ['淡紫','#c8b7ff'],['海蓝','#3676f6'],['天蓝','#59d6ff'],['薄荷','#60f4d1'],
+  ['青草','#60ce64'],['青柠','#b6e869'],['可可','#92533e']
+ ];
+ const symbol=(path)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+path+'</svg>';
+ const undo=symbol('<path d="M9 4 3 10l6 6M4 10h10a6 6 0 0 1 0 12h-3"/>');
+ const brush=symbol('<path d="m9 13 9-10c2-2 5 1 3 3L11 16ZM9 13c-5-1-4 5-7 7 5 2 11 0 9-4"/>');
+ const erase=symbol('<path d="m4 12 9-9a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H9l-5-5q-2-2 0-4ZM8 8l8 8m-6 5h12"/>');
+ const clear=symbol('<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>');
+ const swatches=colors.map(([name,c])=>'<button class="inkChip" style="--ink-tone:'+c+'" title="'+name+'" aria-label="'+name+'" data-ink="'+c+'"></button>').join('');
+ show('draw','自己画方块',
+  '<div id="paintStudio"><div id="paintLeft">'+
+  '<div id="paintPaper"><canvas tabindex="0" id="paintCanvas" width="384" height="384" aria-label="方块画板"></canvas><span id="paintCursor" hidden></span></div>'+
+  '<div id="paintActions"><button id="paintUndo" title="撤销">'+undo+'撤销</button><button id="paintRedo" title="重做">'+undo+'重做</button><button id="paintClear">'+clear+'清空</button></div></div>'+
+  '<div id="paintRight"><div id="paintLook"><div class="paintSign"><canvas id="paintPreview" width="192" height="192" aria-label="方块预览"></canvas><span id="paintSample">'+ico('star')+'</span></div>'+
+  '<div><b>演奏预览</b><small>留白处会透明</small></div></div>'+
+  '<div id="paintColors" role="group" aria-label="画笔颜色">'+swatches+
+  '<label title="自选颜色" class="inkChip" id="paintPicker"><input type="color" value="#7751ee" aria-label="自选颜色" id="paintMix"></label></div>'+
+  '<div id="paintTools"><button id="paintBrush">'+brush+'画笔</button><button id="paintEraser">'+erase+'橡皮</button></div>'+
+  '<label id="paintWidth">粗细<input type="range" min="2" max="64" value="19" step="1" id="paintSize"><span id="paintGauge"><i></i></span></label>'+
+  '<button class="mainbtn" id="paintSave" disabled>'+ico('check')+'保存并使用</button></div></div>'+
+  '<div id="paintQuestion" hidden><b>这幅画还没保存</b><span>放弃这次修改吗？</span><div><button id="paintDiscard">放弃修改</button><button id="paintKeep">继续画</button></div></div>'
+ );
+ const wrap=$('paintStudio'),paper=$('paintCanvas'),cursor=$('paintCursor'),preview=$('paintPreview');
+ const ctx=paper.getContext('2d',{willReadFrequently:true}),thumb=preview.getContext('2d');
+ const size=paper.width,history=[],saveBtn=$('paintSave');
+ let initial=null,pos=-1,tool='pen',ink=colors[6][1],width=19,heldId=null,latest=null,raf=0,loaded=false,hasInk=false;
+ const valid=()=>wrap.isConnected && modal==='draw';
+ // Trim only fully transparent margins, centering the picture without stretching it.
+ function bounds(image){
+  const pix=image.data;
+  let x1=size,y1=size,x2=-1,y2=-1;
+  for(let y=0;y<size;y++){
+   for(let x=0,offset=4*y*size+3;x<size;x++,offset+=4){
+    if(!pix[offset])continue;
+    if(x<x1)x1=x;if(y<y1)y1=y;if(x>x2)x2=x;if(y>y2)y2=y;
+   }
+  }
+  return x2<0?null:{x:x1,y:y1,w:x2-x1+1,h:y2-y1+1};
+ }
+ function copyImage(dest,area){
+  const side=dest.canvas.width;
+  dest.clearRect(0,0,side,side);
+  if(!area)return;
+  const {x,y,w,h}=area,scale=side*.9/Math.max(w,h);
+  dest.imageSmoothingEnabled=true;
+  dest.imageSmoothingQuality='high';
+  dest.drawImage(paper,x,y,w,h,(side-w*scale)/2,(side-h*scale)/2,w*scale,h*scale);
+ }
+ function refresh(image){
+  if(raf)cancelAnimationFrame(raf);raf=0;
+  if(!valid())return;
+  const box=bounds(image||ctx.getImageData(0,0,size,size));
+  copyImage(thumb,box);
+  hasInk=!!box;
+  $('paintSample').hidden=hasInk;
+  $('paintClear').disabled=!hasInk;
+  $('paintUndo').disabled=pos<=0;
+  $('paintRedo').disabled=pos>=history.length-1;
+  saveBtn.disabled=!loaded||!hasInk;
+ }
+ function snapshot(){
+  const image=ctx.getImageData(0,0,size,size);
+  if(pos>=0){
+   const prev=new Uint32Array(history[pos].data.buffer),now=new Uint32Array(image.data.buffer);
+   let diff=0;
+   while(diff<now.length&&now[diff]===prev[diff])diff++;
+   if(diff===now.length){refresh(image);return}
+  }
+  history.length=pos+1;history.push(image);
+  if(history.length>25)history.shift();
+  pos=history.length-1;
+  refresh(image);
+ }
+ function restore(step){
+  if(!loaded||heldId!==null||!history[pos+step])return;
+  pos+=step;
+  ctx.putImageData(history[pos],0,0);
+  refresh(history[pos]);
+ }
+ function setTool(next){
+  tool=next;
+  $('paintBrush').setAttribute('aria-pressed',tool==='pen');
+  $('paintEraser').setAttribute('aria-pressed',tool==='rubber');
+  wrap.style.setProperty('--pen-tone',tool==='pen'?ink:'#f0efff');
+  wrap.classList.toggle('rubbing',tool==='rubber');
+  for(const b of wrap.querySelectorAll('[data-ink]'))b.setAttribute('aria-pressed',b.dataset.ink===ink);
+  $('paintPicker').classList.toggle('chosen',!colors.some(c=>c[1]===ink));
+ }
+ function updateSize(){
+  width=Number($('paintSize').value);
+  cursor.style.width=100*width/size+'%';
+  $('paintGauge').style.setProperty('--tip',Math.max(3,width*.4)+'px');
+ }
+ function locate(e){
+  const box=paper.getBoundingClientRect();
+  const x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height;
+  cursor.hidden=e.pointerType==='touch'||x<0||x>1||y<0||y>1;
+  cursor.style.left=(x*100)+'%';cursor.style.top=(y*100)+'%';
+  return {x:x*size,y:y*size};
+ }
+ function paintPoint(point){
+  ctx.globalCompositeOperation=tool==='rubber'?'destination-out':'source-over';
+  ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=width;ctx.fillStyle=ctx.strokeStyle=ink;
+  ctx.beginPath();
+  if(latest){
+   ctx.moveTo(latest.x,latest.y);ctx.lineTo(point.x,point.y);ctx.stroke();
+  }else{
+   ctx.arc(point.x,point.y,width/2,0,2*Math.PI);ctx.fill();
+  }
+  latest=point;
+  if(!raf)raf=requestAnimationFrame(()=>refresh());
+ }
+ function finishStroke(e){
+  if(heldId===null||e&&heldId!==e.pointerId)return;
+  if(e?.type==='pointerup'){
+   const point=locate(e);
+   if(latest&&(point.x!==latest.x||point.y!==latest.y))paintPoint(point);
+  }
+  const id=heldId;heldId=null;latest=null;
+  if(paper.hasPointerCapture(id))paper.releasePointerCapture(id);
+  ctx.globalCompositeOperation='source-over';
+  snapshot();
+ }
+ paper.onpointerdown=e=>{
+  if(!loaded||heldId!==null||e.button!==0)return;
+  e.preventDefault();paper.focus({preventScroll:true});heldId=e.pointerId;
+  paper.setPointerCapture(heldId);
+  paintPoint(locate(e));
+ };
+ paper.onpointermove=e=>{
+  if(heldId!==null&&e.pointerId!==heldId)return;
+  const point=locate(e);if(heldId===null)return;
+  e.preventDefault();paintPoint(point);
+ };
+ paper.onpointerleave=()=>{cursor.hidden=true};
+ paper.onpointerup=paper.onpointercancel=paper.onlostpointercapture=finishStroke;
+ paper.oncontextmenu=e=>e.preventDefault();
+ wrap.onkeydown=e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;
+  if(e.code!=='KeyZ'&&e.code!=='KeyY')return;
+  e.preventDefault();restore(e.shiftKey||e.code==='KeyY'?1:-1);
+ };
+ $('paintUndo').onclick=()=>restore(-1);
+ $('paintRedo').onclick=()=>restore(1);
+ $('paintClear').onclick=()=>{if(!loaded||heldId!==null)return;ctx.clearRect(0,0,size,size);snapshot()};
+ $('paintSize').oninput=updateSize;
+ $('paintBrush').onclick=()=>setTool('pen');
+ $('paintEraser').onclick=()=>setTool('rubber');
+ for(const b of wrap.querySelectorAll('[data-ink]')){
+  b.onclick=()=>{ink=b.dataset.ink;$('paintMix').value=ink;setTool('pen')};
+ }
+ $('paintMix').oninput=$('paintMix').onchange=e=>{ink=e.target.value;setTool('pen')};
+ function exit(){
+  if(raf)cancelAnimationFrame(raf);
+  paintEditor=null;wardrobe('drawings');
+ }
+ function keep(){
+  $('paintQuestion').hidden=true;wrap.hidden=false;
+  paper.focus({preventScroll:true});
+ }
+ function back(){
+  if(!valid())return;
+  if(wrap.hidden){keep();return}
+  finishStroke();
+  if(!loaded||initial===history[pos]){exit();return}
+  wrap.hidden=true;$('paintQuestion').hidden=false;$('paintKeep').focus({preventScroll:true});
+ }
+ paintEditor={back};
+ $('paintKeep').onclick=keep;
+ $('paintDiscard').onclick=exit;
+ saveBtn.onclick=()=>{
+  if(!loaded)return;
+  finishStroke();
+  const box=bounds(history[pos]);
+  if(!box)return;
+  if(initial===history[pos]&&drawings[index]){
+   if(saveDrawing(index,drawings[index]))paintEditor=null;
+   return;
+  }
+  const out=document.createElement('canvas');out.width=out.height=256;
+  copyImage(out.getContext('2d'),box);
+  if(saveDrawing(index,out.toDataURL('image/png')))paintEditor=null;
+ };
+ function ready(){
+  loaded=true;snapshot();initial=history[pos];paper.focus({preventScroll:true});
+ }
+ setTool('pen');updateSize();refresh();
+ if(drawings[index]){
+  const original=new Image();
+  original.onload=()=>{
+   if(!valid())return;
+   ctx.drawImage(original,0,0,size,size);ready();
+  };
+  original.onerror=()=>{if(valid()){exit();toast('这幅画暂时无法打开')}};
+  original.src=drawings[index];
+ }else ready();
+}
+
+let focusBefore,lookupController,searchSource='hot',pageCount=28,onlineRows=[],searchDelay,composing=false,localRows=[];
+const songIndex=new WeakMap(),searchCache=new Map();
+const aliases={star:'twinkle twinkle little star xiaoxingxing xxx',tigers:'frere jacques liangzhilaohu lzlh 兩隻老虎',joy:'ode to joy beethoven huanlesong hls beiduofen 歡樂頌 貝多芬',birthday:'happy birthday shengrikuaile srkl 生日快樂',bells:'jingle bells lingerxiangdingdang lexdd 鈴兒響叮噹',elise:'fur elise beethoven zhiailisi ailisi zals beiduofen 致愛麗絲 貝多芬'};
+function normal(s){return String(s||'').normalize('NFKD').toLowerCase().replace(/[\p{M}\p{Z}\p{S}\p{P}\s]/gu,'')}
+function indexSong(s){
+ if(songIndex.has(s))return songIndex.get(s);
+ const name=normal(s.name),base=normal(s.name.split(/[（(]/)[0]),artist=normal(s.composer);
+ const fields=[...new Set([name,base,artist,...s.composer.split(/[、&/]/).map(normal),...(s.lookup||aliases[s.id]||'').split(/\s+/).map(normal)].filter(Boolean))];
+ const index={name,base,artist,fields};
+ songIndex.set(s,index);return index;
+}
+function searchTerms(q){
+ const clean=q.trim().replace(/\s*(?:官方)?mv\s*$/i,'').replace(/^我想(?:听|弹)/,'').replace(/([^\s])\s*的\s+(?=\S)/g,'$1的');
+ const word=normal(clean);
+ return {word,parts:clean.split(/[\s·，《》、-]+/).map(normal).filter(Boolean)};
+}
+function matchRank(s,{word,parts}){
+ if(!word)return 1;
+ const {name,base,artist,fields}=indexSong(s);
+ if(name===word)return 100;
+ if(base===word)return 98;
+ if(artist===word)return 90;
+ if(fields.includes(word))return 85;
+ if(name.startsWith(word))return 80;
+ if(artist.startsWith(word))return 75;
+ if(fields.some(x=>x.startsWith(word)))return 70;
+ if(fields.some(x=>x.includes(word)))return 60;
+ if(parts.length>1&&parts.every(t=>t==='的'||fields.some(f=>f.includes(t))))return 92;
+ // Handle an artist and title typed as one phrase in either order.
+ for(const prefix of fields){
+  if(prefix.length>=word.length||!word.startsWith(prefix))continue;
+  const tail=word.slice(prefix.length).replace(/^的/,'');
+  if(tail&&fields.some(x=>x.startsWith(tail)))return 94;
+ }
+ return 0;
+}
+function matchesSong(s,q){return matchRank(s,searchTerms(q))>0}
+function findLocal(q){
+ const catalog=popCatalog(),criteria=searchTerms(q);
+ const bv=q.match(/(?:^|\/video\/)(BV[a-zA-Z0-9]{10})(?:[/?#\s]|$)/);
+ if(bv)return [catalog.find(s=>s.bvid===bv[1])||makeMV({name:'在线 MV · '+bv[1],bvid:bv[1]})];
+ if(!q)return searchSource==='piano'?SONGS:searchSource==='world'?[]:catalog;
+ if(/^(?:热门|流行|华语|热搜|熱門|熱門歌曲|流行音樂)(?:歌|歌曲|音乐)?$/.test(criteria.word))return catalog;
+ if(/^钢琴[曲歌]?$/.test(criteria.word))return SONGS;
+ const base=searchSource==='piano'?[...SONGS,...catalog]:[...catalog,...SONGS];
+ return base.map(s=>[s,matchRank(s,criteria)]).filter(([,score])=>score).sort((a,b)=>b[1]-a[1]).map(([s])=>s);
+}
+function cancelLookup(){
+ clearTimeout(searchDelay);lookupController?.abort();lookupController=null;
+}
+function songs(value=''){
+ searchSource='hot';composing=false;
+ show('songs','选择歌曲','<div id="find"><div class="searchBox">'+ico('search')+'<input id="searchText" placeholder="歌名、歌手或拼音" aria-label="歌名、歌手或拼音" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="180" enterkeyhint="search"><button id="clearSearch" aria-label="清空搜索">'+ico('x')+'</button></div><button id="remote" class="mainbtn">搜更多</button></div>'+
+ '<div class="tabs" id="sources"><button data-source="hot">热门歌曲</button><button data-source="piano">钢琴曲</button><button data-source="world">国际流行</button></div>'+
+ '<div id="quick"></div><div id="songStatus" role="status"></div><div id="tracks"></div><small id="terms"></small>');
+ const input=$('searchText');input.value=value;
+ $('cross').onclick=hide;
+ input.oncompositionstart=()=>{composing=true;cancelLookup()};
+ input.oncompositionend=()=>{composing=false;resetSongs()};
+ input.oninput=e=>{if(!composing&&!e.isComposing)resetSongs()};
+ input.onkeydown=e=>{
+  if(composing||e.isComposing||e.keyCode===229||e.repeat||e.key!=='Enter')return;
+  e.stopPropagation();e.preventDefault();
+  const first=$('tracks').querySelector('.rowSong');
+  if(!e.shiftKey&&first)first.click();else if(e.shiftKey&&macGame&&input.value.trim())sendMV(input.value.trim());else onlineSearch();
+ };
+ $('clearSearch').onclick=()=>{input.value='';resetSongs();input.focus()};
+ $('remote').onclick=onlineSearch;
+ all('[data-source]').forEach(btn=>btn.onclick=()=>selectSource(btn.dataset.source));
+ selectSource('hot');if(!touch())input.focus();
+ nativeSend('warmSearch');
+}
+function selectSource(source){
+ searchSource=source;
+ all('[data-source]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.source===source));
+ const labels=source==='world'?['Payback','Electronic','House']:source==='piano'?['小星星','欢乐颂','致爱丽丝']:['七里香','孤勇者','周杰伦','周深'];
+ $('quick').replaceChildren(...labels.map(q=>{
+  const b=document.createElement('button');b.textContent=q;
+  b.onclick=()=>{$('searchText').value=q;resetSongs();if(!touch())$('searchText').focus()};return b;
+ }));
+ $('terms').innerHTML=source==='world'?'国际流行由 Audius 提供 · <a href="https://audius.co/documents/ApiTerms.pdf" target="_blank" rel="noopener noreferrer">服务条款</a> · <a href="https://audius.co/documents/PrivacyPolicy.pdf" target="_blank" rel="noopener noreferrer">隐私</a> · <a href="https://openaudiofoundation.org/open-music-license.pdf" target="_blank" rel="noopener noreferrer">音乐许可</a>':source==='piano'?'钢琴曲支持离线演奏，也可直接搜索热门歌曲。':macGame?'按 ↑ ↓ 选歌，回车开弹。按 Shift + 回车在哔哩哔哩搜更多。':'MV 来自哔哩哔哩，也能粘贴含 BV 号的视频链接。';
+ $('searchText').placeholder=source==='world'?'搜英文歌名或歌手':'歌名、歌手或拼音';
+ resetSongs();
+}
+function wantsAudio(q){
+ return searchSource==='world'||(!/[\u3400-\u9fff]/.test(q)&&!localRows.length&&/^[\w\s.'’&-]+$/.test(q));
+}
+function resetSongs(){
+ if(modal!=='songs')return;
+ cancelLookup();onlineRows=[];pageCount=28;
+ const q=$('searchText').value.trim();
+ localRows=findLocal(q);
+ const auto=q.length>1&&wantsAudio(q)&&!q.includes('BV')&&!q.includes('://');
+ const cache=auto&&searchCache.get(q.toLowerCase());
+ if(cache)onlineRows=cache;
+ $('tracks').scrollTop=0;
+ $('quick').hidden=!!q;
+ $('clearSearch').hidden=!q;
+ $('remote').hidden=!q||(!macGame&&localRows.length>0&&searchSource!=='world'&&/BV[a-zA-Z0-9]{10}/.test(q));
+ $('remote').textContent=macGame&&searchSource!=='world'?'搜更多':wantsAudio(q)?'在线搜':(!macGame&&localRows.length?'开弹':macGame?'搜更多':'找 MV');
+ renderSongs(auto&&!cache?'正在搜索国际曲库…':'');
+ if(auto&&!cache)searchDelay=setTimeout(()=>searchAudio(q),230);
+}
+function sendMV(q){
+ if(macGame){cancelLookup();nativeSend('search',{q});return}
+ window.open('https://search.bilibili.com/video?keyword='+encodeURIComponent(q+' MV'),'_blank','noopener,noreferrer');
+}
+function renderSongs(msg){
+ if(modal!=='songs')return;
+ const q=$('searchText').value.trim(),wrap=$('tracks'),world=searchSource==='world',audio=wantsAudio(q);
+ const results=world?[...onlineRows,...localRows]:[...localRows,...onlineRows],fragment=document.createDocumentFragment();
+ results.slice(0,pageCount).forEach((s,i)=>{
+  const row=document.createElement('button');
+  row.className='rowSong';row.dataset.id=s.id;
+  row.innerHTML=album(s,i)+'<div class="songlabel"><strong></strong><small></small></div><span class="playTag">'+ico('play')+'演奏</span>';
+  row.querySelector('strong').textContent=s.name;
+  row.querySelector('small').textContent=s.composer+' · '+pretty(Math.round(s.duration))+' · '+(s.bvid?'MV':s.audius?'Audius':['','轻松','进阶','挑战'][s.level]);
+  row.title=s.name+' · '+s.composer+(s.uploader?' · '+s.uploader:'');row.onclick=()=>pickSong(s);
+  fragment.append(row);
+ });
+ if(results.length>pageCount){
+  const more=document.createElement('button');more.className='soft';more.textContent='显示更多歌曲';
+  more.onclick=()=>{pageCount+=28;renderSongs()};fragment.append(more);
+ }
+ if(!results.length){
+  const empty=document.createElement('div');empty.className='empty';
+  const hint=!q?'试试上方推荐词':msg?.includes('正在')?'正在找歌…':audio?'换个歌名或试试搜歌手':macGame?'回车打开更多 MV，点封面就能弹':'可到哔哩哔哩找歌，复制含 BV 号的链接粘贴到上方';
+  empty.innerHTML=ico('music')+'<b>'+hint+'</b>';fragment.append(empty);
+ }
+ if(q&&!/BV[a-zA-Z0-9]{10}/.test(q)&&(!audio||!results.length||macGame)&&!msg?.includes('正在')){
+  const more=document.createElement('button');more.className='soft findMore';
+  more.textContent=macGame?'在哔哩哔哩搜更多 MV':'去哔哩哔哩找 MV ↗';
+  more.onclick=()=>sendMV(q);fragment.append(more);
+ }
+ wrap.replaceChildren(fragment);
+ statusLine(msg||(q?(results.length?'找到 '+results.length+' 首 · 点歌曲直接开弹':'精选曲目未收录，试试在线搜索'):world?'输入歌名，自动搜索 Audius 曲库':searchSource==='piano'?'离线钢琴曲 · 伴奏和你一起弹':'热门精选 · 输入即搜索，点歌曲开弹'));
+}
+function onlineSearch(){
+ const q=$('searchText').value.trim();if(!q){$('searchText').focus();return}
+ clearTimeout(searchDelay);
+ if(macGame&&searchSource!=='world'){sendMV(q);return}
+ if(wantsAudio(q)){if(!lookupController)searchAudio(q);return}
+ if(!macGame&&localRows.length){pickSong(localRows[0]);return}
+ sendMV(q);
+}
+async function searchAudio(q){
+ if(modal!=='songs'||$('searchText').value.trim()!==q||composing)return;
+ const cacheKey=q.toLowerCase();
+ if(searchCache.has(cacheKey)){onlineRows=searchCache.get(cacheKey);renderSongs();return}
+ const ctrl=lookupController=new AbortController(),timer=setTimeout(()=>ctrl.abort(),9500);
+ statusLine('正在搜索国际曲库…');
+ try{
+  const list=await audiusSearch(q,ctrl);
+  if(lookupController!==ctrl||modal!=='songs'||$('searchText').value.trim()!==q)return;
+  onlineRows=list.filter(s=>!/[一-龥]/.test(q)||matchesSong(s,q));
+  if(onlineRows.length){
+   if(searchCache.size>=24)searchCache.delete(searchCache.keys().next().value);
+   searchCache.set(cacheKey,onlineRows);
+  }
+  renderSongs(onlineRows.length?'':'国际曲库没有更多结果，试试别的歌名');
+ }catch{if(lookupController===ctrl)renderSongs('暂时连不上国际曲库，点「在线搜」重试')}
+ finally{clearTimeout(timer);if(lookupController===ctrl)lookupController=null}
+}
+
+function show(name,title,html){
+ if(!modal)focusBefore=document.activeElement;
+ $('cross').onclick=dismiss;modal=name;$('label').textContent=title;$('dialog').dataset.modal=name;
+ $('content').innerHTML=html;$('content').scrollTop=0;$('veil').hidden=false;$('dialog').focus({preventScroll:true});
+}
+function hide(){
+ if(modal==='songs'){cancelLookup();nativeSend('releaseSearch')}
+ modal='';
+ $('veil').hidden=true;$('content').replaceChildren();
+ if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
+}
+function dismiss(){
+ if(modal==='pause')resume();
+ else if(modal==='draw')leaveDrawing();
+ else if(modal==='results')goHome();
+ else if(modal==='songs'&&$('searchText').value){$('searchText').value='';resetSongs();$('searchText').focus()}
+ else hide();
+}
+function statusLine(text){if($('songStatus'))$('songStatus').textContent=text}
+function pauseMenu(){
+ show('pause','演奏暂停','<div class="pauseBody"><div class="badgeSong" id="restName"></div><div id="restTime"></div><label class="volume" id="musicRange">伴奏<input type="range" min="0" max="100" value="'+Math.round(prefs.music*100)+'" data-vol="music"></label><label class="volume">琴声<input type="range" min="0" max="100" value="'+Math.round(prefs.fx*100)+'" data-vol="fx"></label><button class="mainbtn" id="resume">'+ico('play')+'继续演奏</button><div class="row"><button class="soft" id="retry">'+ico('back')+'重新开始</button><button id="leave" class="soft">'+ico('home')+'回到首页</button></div></div>');
+ $('restName').textContent=chosen.name;$('restTime').textContent=pretty(Math.max(0,run.at))+' / '+pretty(chosen.duration)+' · '+run.score+' 分';
+ $('musicRange').hidden=!!chosen.bvid&&!macGame;
+ all('[data-vol]').forEach(el=>el.oninput=()=>{prefs[el.dataset.vol]=+el.value/100;prefs.muted=false;volumes();save()});
+ $('resume').onclick=resume;$('retry').onclick=start;$('leave').onclick=goHome;
+}
+function resultsMenu(r,ratio,earned,skin,paint){
+ const next=skins.find(s=>s[1]>prefs.finished);
+ show('results',earned===3?'闪耀全场！':earned?'演奏完成':'再试一次吧',
+ '<div class="results"><div class="earned">'+[1,2,3].map(i=>'<span class="'+(i<=earned?'shine':'')+'">'+ico('star')+'</span>').join('')+'</div><div id="total">'+r.score.toLocaleString('zh-CN')+'</div><div class="badgeSong" id="resultName"></div>'+
+ '<div class="numbers"><span>命中率<b>'+Math.round(100*ratio)+'%</b></span><span>完美<b>'+r.perfect+'</b></span><span>最高连击<b>'+r.best+'</b></span></div>'+
+ (skin>0||paint>0?'<div class="prize">'+tileArt(skin>0?skin:Math.max(0,prefs.skin),1,paint>0?paint:prefs.palette)+'<div><small>'+(prefs.finished===1?'首曲奖励':'新奖励')+'</small><b>'+[skin>0?skins[skin][0]:'',paint>0?palettes[paint][0]+'配色':''].filter(Boolean).join(' · ')+'</b></div><button id="equip" class="soft">换上</button></div>':
+ '<p class="tip">'+(!earned?'跟着亮起的演奏区按下对应方向键。':next?'再弹 '+(next[1]-prefs.finished)+' 首，解锁「'+next[0]+'」':'累计获得 '+prefs.stars+' 颗星')+'</p>')+
+ (!canSave?'<p>此窗口无法保存进度，关闭后会丢失。</p>':'')+
+ '<button class="mainbtn" id="again">'+ico('back')+'再弹一次</button><div class="row"><button class="soft" id="another">'+ico('music')+'换一首</button><button class="soft" id="leave">'+ico('home')+'回到首页</button></div></div>');
+ $('resultName').textContent=chosen.name;
+ if($('equip'))$('equip').onclick=()=>{
+  if(skin>0)prefs.skin=skin;
+  if(paint>0)prefs.palette=paint;
+  prefs.newItem=false;save();$('equip').textContent='已换上';$('equip').disabled=true;Piano.cue('tap');
+ };
+ $('again').onclick=start;$('another').onclick=()=>{goHome();songs()};$('leave').onclick=goHome;
+}
+const drawings=Array.from({length:6},(_,i)=>{
+ try{
+  const value=localStorage.getItem('star-drawing-'+i);
+  if(value&&/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(value))return value;
+ }catch{}
+ return '';
+});
+if(prefs.skin<0&&drawings[-prefs.skin-1]==='')prefs.skin=0;
+function saveDrawing(index,dataURL){
+ if(index<0)index=drawings.indexOf('');
+ if(!(index>=0&&index<drawings.length)){toast('画格已满，请编辑已有的图案');return false}
+ try{localStorage.setItem('star-drawing-'+index,dataURL)}catch{toast('存储空间不足，请清理不需要的图案后再试');return false}
+ drawings[index]=dataURL;prefs.skin=-1-index;save();syncHome();rebuildRoad();wardrobe('drawings');
+ toast('已保存，演奏时就用你的画');Piano.cue('unlock');return true;
+}
+function wardrobe(tab='skins'){
+ prefs.newItem=false;save();syncHome();
+ const y=modal==='wardrobe'?$('content').scrollTop:0;
+ show('wardrobe','方块外观','<div id="outfitHead"><span>已弹 '+prefs.finished+' 首</span><span>'+ico('star')+prefs.stars+' 颗星</span><button class="drawButton" id="make">＋ 自己画</button></div><div class="tabs">'+[['skins','奖励造型'],['paint','轨道配色'],['drawings','我的画']].map(([v,l])=>'<button data-tab="'+v+'" aria-pressed="'+(tab===v)+'">'+l+'</button>').join('')+'</div><div id="collection" class="'+tab+'"></div><p id="wardTip" class="tip"></p><button id="done" class="mainbtn">'+ico('check')+'完成</button>');
+ $('make').onclick=()=>{
+  const slot=drawings.indexOf('');
+  if(slot<0){wardrobe('drawings');toast('画格已满，请选择一幅画编辑')}else openDrawing(slot);
+ };
+ all('[data-tab]').forEach(b=>b.onclick=()=>wardrobe(b.dataset.tab));
+ const gallery=$('collection');
+ if(tab==='drawings'){
+  drawings.forEach((d,i)=>{
+   const current=prefs.skin===-1-i;
+   const div=document.createElement('div');div.className='drawingCell';
+   div.innerHTML='<button class="swatch" aria-pressed="'+current+'">'+(d?tileArt(-1-i,0):'<big>＋</big>')+'<b>'+(d?(current?'使用中':'使用这幅'):'自己画')+'</b>'+(current?ico('check'):'')+'</button>'+(d?'<div class="minirow"><button>编辑</button><button>删除</button></div>':'');
+   div.firstElementChild.onclick=()=>{if(!d){openDrawing(i);return}prefs.skin=-1-i;save();rebuildRoad();wardrobe(tab)};
+   if(d){
+    div.lastElementChild.firstElementChild.onclick=()=>openDrawing(i);
+    const del=div.lastElementChild.lastElementChild;
+    del.onclick=()=>{
+     if(del.textContent==='删除'){del.textContent='确定删除';setTimeout(()=>del.textContent='删除',3600);return}
+     try{localStorage.removeItem('star-drawing-'+i)}catch{toast('删除失败');return}
+     drawings[i]='';if(current)prefs.skin=0;
+     save();rebuildRoad();wardrobe(tab);
+    };
+   }
+   gallery.append(div);
+  });
+ }else{
+  const colors=tab==='paint';
+  (colors?palettes:skins).forEach(([name,threshold],i)=>{
+   const unlocked=threshold<=(colors?prefs.stars:prefs.finished),current=(colors?prefs.palette:prefs.skin)===i;
+   const button=document.createElement('button');button.className='swatch';button.setAttribute('aria-pressed',current);
+   button.innerHTML=(colors?'<div class="orbPair">'+tileArt(prefs.skin,0,i)+tileArt(prefs.skin,1,i)+'</div>':tileArt(i,i%2,prefs.palette))+'<b>'+name+'</b><small>'+(current?'使用中':unlocked?'已解锁':ico('lock')+threshold+(colors?' 颗星':' 首'))+'</small>'+(current?ico('check'):'');
+   button.disabled=!unlocked;
+   button.onclick=()=>{
+    prefs[colors?'palette':'skin']=i;save();Piano.unlock().then(()=>Piano.hit(69,i%2));
+    rebuildRoad();wardrobe(tab);
+   };
+   gallery.append(button);
+  });
+ }
+ $('wardTip').textContent=tab==='drawings'?'保存后自动换上。每幅画都能再次编辑。':tab==='paint'?'每首最多获得 3 颗星，累计星星解锁新配色。':'弹完第一首就有奖励，重复演奏也算。';
+ $('content').scrollTop=y;
+ $('done').onclick=hide;
+}
+init();
+
+</script>
+</body></html>
